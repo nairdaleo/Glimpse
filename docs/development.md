@@ -93,6 +93,7 @@ A new install (and Reset settings) starts with the layout from the App Store scr
 ## What the numbers mean
 
 - CPU: busy tick deltas divided by total tick deltas across the machine; normalized 0–100%, not per-core percentages added together.
+- Cores: the same calculation per logical CPU. Performance and efficiency cores are told apart only when macOS names exactly those two levels; otherwise, and on Intel, the cores form one unnamed group. A group percentage is the average of its cores. Threshold colours follow the combined CPU value.
 - Memory: active + wired + compressor physical pages divided by physical RAM. Inactive cache is excluded. This is explicitly labelled usage, not memory pressure; Activity Monitor's category accounting is different. Absolute used/total capacities appear in detail.
 - Network: 64-bit native interface-counter deltas divided by measured monotonic elapsed time. Automatic selection prefers the primary active physical interface, with an active physical fallback. IPv4 and IPv6 primary metadata are considered. A single explicitly selected tunnel is allowed. Physical and tunnel counters are never summed. Interface and read failures reset the baseline rather than creating a spike.
 - Disk: root volume total minus Foundation available capacity; no summing of APFS volumes. This is capacity, not disk I/O throughput.

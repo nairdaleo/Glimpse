@@ -18,12 +18,14 @@ extension MeterColour {
 enum MeterImage {
     static func layout(settings: AppSettings, snapshot: Snapshot, haloIndex: Int? = nil) -> StatusWidgetLayout {
         let labels = BandwidthReadout(upload: snapshot.readings[.upload]?.value, download: snapshot.readings[.download]?.value, bits: settings.bandwidthInBits, units: settings.bandwidthUnits)
-        return StatusWidgetLayout(columnCount: settings.columns.count, scale: settings.columnScale, showBandwidth: settings.showBandwidth, bandwidthWidth: labels.width, haloIndex: haloIndex)
+        let groups = snapshot.coreGroups.map(\.loads.count)
+        let cores = Dictionary(uniqueKeysWithValues: settings.columns.indices.filter { settings.columns[$0].showsCores }.map { ($0, groups) })
+        return StatusWidgetLayout(columnCount: settings.columns.count, scale: settings.columnScale, showBandwidth: settings.showBandwidth, bandwidthWidth: labels.width, haloIndex: haloIndex, coreGroups: cores)
     }
 
     static func make(settings: AppSettings, snapshot: Snapshot, levels: [ThresholdLevel?], secondaryLevels: [ThresholdLevel?] = [], appearance: NSAppearance, haloIndex: Int? = nil) -> NSImage {
         let labels = BandwidthReadout(upload: snapshot.readings[.upload]?.value, download: snapshot.readings[.download]?.value, bits: settings.bandwidthInBits, units: settings.bandwidthUnits)
-        let layout = StatusWidgetLayout(columnCount: settings.columns.count, scale: settings.columnScale, showBandwidth: settings.showBandwidth, bandwidthWidth: labels.width, haloIndex: haloIndex)
+        let layout = layout(settings: settings, snapshot: snapshot, haloIndex: haloIndex)
         var result = NSImage(size: layout.size)
         appearance.performAsCurrentDrawingAppearance {
             result = NSImage(size: layout.size, flipped: false) { _ in
@@ -31,12 +33,22 @@ enum MeterImage {
                 for (index, column) in settings.columns.prefix(layout.meterRects.count).enumerated() {
                     let track = layout.meterRects[index]
                     NSColor.labelColor.withAlphaComponent(0.18).setFill()
-                    NSBezierPath(roundedRect: track, xRadius: 1.5, yRadius: 1.5).fill()
+                    let cores = layout.coreRects[index]
+                    for rect in cores ?? [track] { NSBezierPath(roundedRect: rect, xRadius: min(1.5, rect.width / 2), yRadius: min(1.5, rect.width / 2)).fill() }
                     func colour(_ base: MeterColour, level: ThresholdLevel?) -> NSColor {
                         if settings.monochrome { return .labelColor }
                         if level == .critical { return .systemRed }
                         if level == .warning { return .systemYellow }
                         return base.nsColor
+                    }
+                    if let cores {
+                        // The whole meter takes the colour of the combined CPU level.
+                        colour(column.colour, level: index < levels.count ? levels[index] : nil).setFill()
+                        for (rect, load) in zip(cores, snapshot.coreGroups.flatMap(\.loads)) {
+                            let height = max(1, CGFloat(min(100, max(0, load)) / 100) * rect.height)
+                            NSBezierPath(roundedRect: CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: height), xRadius: min(1, height / 2), yRadius: min(1, height / 2)).fill()
+                        }
+                        continue
                     }
                     if column.isCombinedNetwork {
                         let halves = DuplexGaugeLayout(track: track, upload: snapshot.displayReading(for: .upload, interface: column.networkInterface)?.value,

@@ -16,6 +16,8 @@ public struct ColumnConfiguration: Codable, Equatable, Identifiable, Sendable {
     public var downloadCriticalThreshold: Double?
     /// Level-based colours (battery columns); nil keeps the meter colour.
     public var colourBands: ColourBands?
+    /// CPU only: a thin bar for every core instead of one bar for all of them.
+    public var showsCores = false
 
     public init(metric: MetricID, colour: MeterColour, warningThreshold: Double? = nil, criticalThreshold: Double? = nil, thresholdDirection: ThresholdDirection = .above, id: UUID = UUID(), isCombinedNetwork: Bool = false, secondaryColour: MeterColour = .blue, networkInterface: String? = nil) {
         self.id = id
@@ -41,7 +43,7 @@ public struct ColumnConfiguration: Codable, Equatable, Identifiable, Sendable {
     public var requiredMetrics: [MetricID] { isCombinedNetwork ? [.upload, .download] : [metric] }
     public var isNetwork: Bool { isCombinedNetwork || metric == .upload || metric == .download }
 
-    private enum CodingKeys: String, CodingKey { case id, metric, colour, warningThreshold, criticalThreshold, thresholdDirection, isCombinedNetwork, secondaryColour, networkInterface, downloadWarningThreshold, downloadCriticalThreshold, colourBands }
+    private enum CodingKeys: String, CodingKey { case id, metric, colour, warningThreshold, criticalThreshold, thresholdDirection, isCombinedNetwork, secondaryColour, networkInterface, downloadWarningThreshold, downloadCriticalThreshold, colourBands, showsCores }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = (try? values.decode(UUID.self, forKey: .id)) ?? UUID()
@@ -58,6 +60,7 @@ public struct ColumnConfiguration: Codable, Equatable, Identifiable, Sendable {
         downloadWarningThreshold = split ? try? values.decode(Double.self, forKey: .downloadWarningThreshold) : warningThreshold
         downloadCriticalThreshold = split ? try? values.decode(Double.self, forKey: .downloadCriticalThreshold) : criticalThreshold
         colourBands = try? values.decode(ColourBands.self, forKey: .colourBands)
+        showsCores = (try? values.decode(Bool.self, forKey: .showsCores)) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -78,6 +81,7 @@ public struct ColumnConfiguration: Codable, Equatable, Identifiable, Sendable {
             try values.encode(downloadCriticalThreshold, forKey: .downloadCriticalThreshold)
         }
         try values.encodeIfPresent(colourBands, forKey: .colourBands)
+        if showsCores { try values.encode(true, forKey: .showsCores) }
     }
 
     fileprivate func validated() -> ColumnConfiguration {
@@ -103,6 +107,7 @@ public struct ColumnConfiguration: Codable, Equatable, Identifiable, Sendable {
             result.downloadCriticalThreshold = nil
         }
         result.colourBands = result.metric == .battery ? colourBands?.validated() : nil
+        result.showsCores = result.metric == .cpu && showsCores
         return result
     }
 }

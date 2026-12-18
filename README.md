@@ -29,7 +29,7 @@
 ## Why Glimpse
 
 - **One compact icon.** One to eight thin meters live in a single menu-bar item. They fill and change colour as your Mac works.
-- **Click for detail.** A panel you arrange yourself shows exact readings and short histories for CPU, memory, network, battery, disk and thermal state.
+- **Click for detail.** A panel you arrange yourself shows exact readings and short histories for CPU, memory, network, battery, disk and thermal state. The CPU card shows every core, performance and efficiency cores apart; the menu-bar meter can show one combined bar or every core.
 - **Yours to arrange.** Choose each meter's metric, order, width and colour, with optional warning and critical thresholds.
 - **Low battery alert.** Opt in to a notification, a pulsing halo around the battery meter in your colour, a sound, or any mix, at the level you choose.
 - **Every network interface.** Upload and download per interface (Wi-Fi, Ethernet and more), side by side or on Auto. They are never added together.

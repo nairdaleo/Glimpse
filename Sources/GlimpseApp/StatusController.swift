@@ -161,6 +161,9 @@ final class StatusController: NSObject, NSPopoverDelegate {
                 let value = store.snapshot.displayReading(for: metric, interface: column.networkInterface)?.value
                 meters.append(MeterState(fill: MetricPresentation.normalized(value: value, metric: metric, networkCeiling: settings.networkCeiling(for: metric)), level: level))
             }
+            if column.showsCores {
+                meters += store.snapshot.coreGroups.flatMap(\.loads).map { MeterState(fill: $0 / 100, level: nil) }
+            }
         }
         let appearance = button.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua])
         // The bandwidth readout shows exact numbers, so it redraws every sample.
@@ -188,7 +191,8 @@ final class StatusController: NSObject, NSPopoverDelegate {
                 let down = MetricPresentation.formatted(value: store.snapshot.displayReading(for: .download, interface: column.networkInterface)?.value, metric: .download, bits: settings.bandwidthInBits, units: settings.bandwidthUnits)
                 return String(localized: "\(column.networkInterface ?? String(localized: "Auto")): Upload \(up), Download \(down)")
             }
-            return "\(column.displayTitle)\(column.isNetwork ? " (" + (column.networkInterface ?? String(localized: "Auto")) + ")" : ""): \(MetricPresentation.formatted(value: store.snapshot.displayReading(for: column.metric, interface: column.networkInterface)?.value, metric: column.metric, bits: settings.bandwidthInBits, units: settings.bandwidthUnits))"
+            let cores = column.showsCores ? store.snapshot.coreGroups.compactMap(\.summary).map { ", " + $0 }.joined() : ""
+            return "\(column.displayTitle)\(column.isNetwork ? " (" + (column.networkInterface ?? String(localized: "Auto")) + ")" : ""): \(MetricPresentation.formatted(value: store.snapshot.displayReading(for: column.metric, interface: column.networkInterface)?.value, metric: column.metric, bits: settings.bandwidthInBits, units: settings.bandwidthUnits))\(cores)"
         }.joined(separator: ", ")
         let warning = store.batteryAlerter.lowLevel.map { String(localized: "Battery low: \($0)") + ". " } ?? ""
         button.toolTip = warning + summary

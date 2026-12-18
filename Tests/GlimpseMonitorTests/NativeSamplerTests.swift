@@ -361,4 +361,14 @@ final class NativeSamplerTests: XCTestCase {
     private func fixture(_ name: String, index: UInt32, flags: Int32 = Int32(IFF_UP | IFF_RUNNING)) -> InterfaceCounter {
         InterfaceCounter(name: name, index: index, flags: flags, received: 100, sent: 200)
     }
+
+    func testCoreKindsMatchTheCoresOrAreUnknown() throws {
+        var levels: Int32 = 0, size = MemoryLayout<Int32>.size
+        guard sysctlbyname("hw.nperflevels", &levels, &size, nil, 0) == 0, levels == 2 else { throw XCTSkip("One kind of core") }
+        let kinds = NativeSystemReader.coreKinds
+        // Virtual machines may not describe their cores.
+        if kinds.isEmpty, ProcessInfo.processInfo.environment["CI"] != nil { throw XCTSkip("Core kinds not reported") }
+        XCTAssertEqual(kinds.count, try NativeSystemReader.perCoreTicks().count)
+        XCTAssertEqual(Set(kinds), [.performance, .efficiency])
+    }
 }

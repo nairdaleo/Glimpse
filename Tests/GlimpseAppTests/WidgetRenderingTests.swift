@@ -168,4 +168,22 @@ final class WidgetRenderingTests: XCTestCase {
         halo.hide()
         XCTAssertTrue(halo.isHidden)
     }
+
+    func testEveryCoreMeterLaysOutPerformanceThenEfficiencyCoresInsideItsMeter() throws {
+        let snapshot = Snapshot(timestamp: 1, cpuCores: [100, 50, 0, 25], cpuCoreKinds: [.efficiency, .efficiency, .performance, .performance])
+        var cpu = ColumnConfiguration(metric: .cpu, colour: .blue)
+        cpu.showsCores = true
+        var settings = AppSettings()
+        settings.columns = [cpu, ColumnConfiguration(metric: .memory, colour: .green)]
+        settings = settings.validated()
+        let layout = MeterImage.layout(settings: settings, snapshot: snapshot)
+        let cores = try XCTUnwrap(layout.coreRects[0])
+        XCTAssertEqual(cores.map(\.minX), [1, 4, 9, 12])
+        XCTAssertEqual(layout.meterRects[0], CGRect(x: 1, y: 3, width: 13, height: 16))
+        XCTAssertEqual(layout.meterRects[1].minX, 16)
+        XCTAssertEqual(layout.size.width, 21)
+        XCTAssertEqual(snapshot.coreGroups.flatMap(\.loads), [0, 25, 100, 50])
+        // Without a per-core baseline it stays one bar.
+        XCTAssertEqual(MeterImage.layout(settings: settings, snapshot: Snapshot(timestamp: 1)).meterRects[0].width, 4)
+    }
 }

@@ -513,6 +513,15 @@ private struct ColumnEditor: View {
                     colourPicker("Colour", keyPath: \.colour).fixedSize()
                 }
             }
+            if configuration.metric == .cpu && !configuration.isCombinedNetwork {
+                Picker("Show", selection: column(\.showsCores)) {
+                    Text("All cores combined").tag(false)
+                    Text("Every core").tag(true)
+                }.fixedSize()
+                if configuration.showsCores {
+                    Text("Every core needs more room in the menu bar.").font(.caption).foregroundColor(.secondary)
+                }
+            }
             if configuration.isNetwork {
                 NetworkInterfacePicker(selection: Binding(get: { configuration.networkInterface }, set: { value in edit { $0.networkInterface = value } }), snapshot: store.snapshot)
                 SelectedInterfaceDetails(selection: configuration.networkInterface, snapshot: store.snapshot)

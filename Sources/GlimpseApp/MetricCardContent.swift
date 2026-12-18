@@ -49,6 +49,8 @@ struct MetricCardContent: View {
             } else if panel.metric == .disk {
                 capacityBar.frame(height: 5).padding(.top, 4)
                 readingDetail(lines: 2, size: 9, shrinks: true)
+            } else if panel.metric == .cpu && !snapshot.cpuCores.isEmpty {
+                CoreActivity(groups: snapshot.coreGroups, colour: Color(appearance.colour.nsColor), labelled: false).frame(minHeight: 8)
             } else if !panel.isNetwork {
                 readingDetail(lines: panel.metric == .battery ? 3 : 1, size: 9, shrinks: true)
             }
@@ -117,27 +119,13 @@ struct MetricCardContent: View {
         }
     }
 
+    @ViewBuilder
     private var perCoreActivity: some View {
-        let cores = panel.metric == .cpu ? snapshot.cpuCores : []
-        let colour = Color(appearance.colour.nsColor)
-        return HStack(alignment: .bottom, spacing: 2) {
-            if cores.isEmpty {
-                Text("Collecting per-core baseline")
-                    .font(.system(size: 9)).foregroundColor(.secondary)
-            } else {
-                ForEach(cores.indices, id: \.self) { index in
-                    GeometryReader { geometry in
-                        ZStack(alignment: .bottom) {
-                            Capsule().fill(colour.opacity(0.22))
-                            Capsule().fill(colour)
-                                .frame(height: max(2, geometry.size.height * CGFloat(min(1, max(0, cores[index] / 100)))))
-                        }
-                    }
-                }
-            }
+        if snapshot.cpuCores.isEmpty {
+            Text("Collecting per-core baseline").font(.system(size: 9)).foregroundColor(.secondary)
+        } else {
+            CoreActivity(groups: snapshot.coreGroups, colour: Color(appearance.colour.nsColor), labelled: true)
         }
-        .accessibilityLabel(cores.isEmpty ? "Per-core activity is collecting a baseline" :
-            "Per-core activity: " + cores.map { "\(Int($0))%" }.joined(separator: ", "))
     }
 
     private func title(size: CGFloat) -> some View {

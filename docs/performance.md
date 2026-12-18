@@ -77,3 +77,5 @@ The icon really changes every second (91 updates in 90 s), so skipping pixel-ide
 Glimpse's own work fell by about 40%. WindowServer was too busy and noisy that night (82–109 bn) to show the effect; repeat with the screen unlocked and idle.
 
 Since 2026-11-14 new installs refresh every 2 s (owner decision on #5); 1 s remains available in Settings, and saved choices are kept.
+
+A CPU meter that shows every core redraws more often. Measured 2026-12-18 on an 8-core Apple silicon Mac with `ps` CPU time, 1 s refresh, four meters, panel closed, two alternating 11 s runs each while the Mac was in use: Glimpse 1.7–2.3% with every core against 0.8–1.0% combined; WindowServer 44.5–45.5% against 44.5%, no clear difference at that load. The runs are short, so treat them as an indication. Combined stays the default.

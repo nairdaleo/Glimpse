@@ -30,6 +30,19 @@ public struct MetricReading: Sendable {
     }
 }
 
+public enum CoreKind: Sendable { case performance, efficiency }
+
+/// Cores of one kind with their loads; `kind` is nil when the Mac has one kind or doesn't say.
+public struct CoreGroup: Equatable, Sendable {
+    public var kind: CoreKind?
+    public var loads: [Double]
+    public init(kind: CoreKind?, loads: [Double]) {
+        self.kind = kind
+        self.loads = loads
+    }
+    public var average: Double { loads.isEmpty ? 0 : loads.reduce(0, +) / Double(loads.count) }
+}
+
 public struct Snapshot: Sendable {
     public var timestamp: TimeInterval
     public var readings: [MetricID: MetricReading]
@@ -41,9 +54,19 @@ public struct Snapshot: Sendable {
     /// Utilization percentage per logical CPU core, in core order.
     /// Empty until the first per-core baseline exists.
     public var cpuCores: [Double]
+    /// The kind of each core in `cpuCores` order; empty when unknown.
+    public var cpuCoreKinds: [CoreKind] = []
+    /// Performance cores first, then efficiency cores; one unnamed group when kinds are unknown.
+    public var coreGroups: [CoreGroup] {
+        guard !cpuCores.isEmpty else { return [] }
+        guard cpuCoreKinds.count == cpuCores.count, Set(cpuCoreKinds).count > 1 else { return [CoreGroup(kind: nil, loads: cpuCores)] }
+        return [CoreKind.performance, .efficiency].map { kind in
+            CoreGroup(kind: kind, loads: zip(cpuCoreKinds, cpuCores).filter { $0.0 == kind }.map(\.1))
+        }
+    }
     public init(timestamp: TimeInterval, readings: [MetricID: MetricReading] = [:], networkInterface: String = "", availableInterfaces: [String] = [],
                 networkReadings: [String: NetworkInterfaceReading] = [:], interfaceDetails: [NetworkInterfaceInfo] = [], automaticNetworkInterface: String? = nil,
-                cpuCores: [Double] = []) {
+                cpuCores: [Double] = [], cpuCoreKinds: [CoreKind] = []) {
         self.timestamp = timestamp
         self.readings = readings
         self.networkInterface = networkInterface
@@ -52,6 +75,7 @@ public struct Snapshot: Sendable {
         self.interfaceDetails = interfaceDetails
         self.automaticNetworkInterface = automaticNetworkInterface
         self.cpuCores = cpuCores
+        self.cpuCoreKinds = cpuCoreKinds
     }
 
     public func networkReading(for metric: MetricID, interface: String?) -> MetricReading? {

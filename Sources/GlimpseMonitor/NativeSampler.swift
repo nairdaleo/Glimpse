@@ -203,7 +203,7 @@ public final class NativeSampler {
             }
         } else { networkRates.removeAll() }
         return Snapshot(timestamp: now, readings: readings, networkInterface: interface, availableInterfaces: available,
-                        networkReadings: networkReadings, interfaceDetails: details, automaticNetworkInterface: automatic, cpuCores: cpuCores)
+                        networkReadings: networkReadings, interfaceDetails: details, automaticNetworkInterface: automatic, cpuCores: cpuCores, cpuCoreKinds: NativeSystemReader.coreKinds)
     }
 
     private func unavailable(_ error: Error, timestamp: TimeInterval) -> MetricReading {
@@ -235,6 +235,43 @@ enum NativeSystemReader {
         return CPUTicks(user: UInt64(info.cpu_ticks.0), system: UInt64(info.cpu_ticks.1),
                         idle: UInt64(info.cpu_ticks.2), nice: UInt64(info.cpu_ticks.3))
     }
+
+    /// Each core's kind in logical CPU order, the order of `perCoreTicks`. Empty on Intel,
+    /// and when macOS uses names other than Performance and Efficiency.
+    static let coreKinds: [CoreKind] = {
+        func levelName(_ level: Int) -> String? {
+            var size = 0
+            let key = "hw.perflevel\(level).name"
+            guard sysctlbyname(key, nil, &size, nil, 0) == 0, size > 0 else { return nil }
+            var name = [CChar](repeating: 0, count: size)
+            guard sysctlbyname(key, &name, &size, nil, 0) == 0 else { return nil }
+            return String(cString: name)
+        }
+        guard levelName(0) == "Performance", levelName(1) == "Efficiency", levelName(2) == nil else { return [] }
+        let cpus = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/cpus")
+        guard cpus != 0 else { return [] }
+        defer { IOObjectRelease(cpus) }
+        var iterator: io_iterator_t = 0
+        guard IORegistryEntryGetChildIterator(cpus, "IODeviceTree", &iterator) == KERN_SUCCESS else { return [] }
+        defer { IOObjectRelease(iterator) }
+        var kinds: [UInt32: CoreKind] = [:]
+        while case let cpu = IOIteratorNext(iterator), cpu != 0 {
+            defer { IOObjectRelease(cpu) }
+            func property(_ key: String) -> Any? {
+                IORegistryEntryCreateCFProperty(cpu, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+            }
+            guard let number = (property("logical-cpu-id") as? NSNumber)?.uint32Value,
+                  let type = (property("cluster-type") as? Data)?.first else { return [] }
+            switch type {
+            case UInt8(ascii: "P"): kinds[number] = .performance
+            case UInt8(ascii: "E"): kinds[number] = .efficiency
+            default: return []
+            }
+        }
+        let ordered = kinds.sorted { $0.key < $1.key }
+        guard ordered.map(\.key) == Array(0..<UInt32(ordered.count)) else { return [] }
+        return ordered.map(\.value)
+    }()
 
     /// Per-logical-core tick buckets in the same user/system/idle/nice order
     /// as `host_cpu_load_info`. Callers own the returned baseline state.

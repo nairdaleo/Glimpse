@@ -104,4 +104,15 @@ final class OrganizationTests: XCTestCase {
         XCTAssertTrue(settings.panelMetrics.isEmpty)
         XCTAssertEqual(settings.columns, columns)
     }
+
+    func testEveryCoreIsSavedForCPUOnlyAndOffForOlderSettings() throws {
+        var cpu = ColumnConfiguration(metric: .cpu, colour: .blue), memory = ColumnConfiguration(metric: .memory, colour: .green)
+        XCTAssertFalse(try JSONDecoder().decode(ColumnConfiguration.self, from: JSONEncoder().encode(cpu)).showsCores)
+        cpu.showsCores = true
+        memory.showsCores = true
+        var settings = AppSettings()
+        settings.columns = [cpu, memory]
+        let saved = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings.validated()))
+        XCTAssertEqual(saved.columns.map(\.showsCores), [true, false])
+    }
 }

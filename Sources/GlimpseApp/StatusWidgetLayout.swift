@@ -6,27 +6,51 @@ import GlimpseCore
 struct StatusWidgetLayout {
     let size: CGSize
     let meterRects: [CGRect]
+    /// One rect per core, in `coreGroups` order, for each meter that shows every core.
+    let coreRects: [Int: [CGRect]]
     let uploadRect: CGRect?
     let downloadRect: CGRect?
 
-    init(columnCount: Int, scale: Double, showBandwidth: Bool, bandwidthWidth: CGFloat = 50, haloIndex: Int? = nil) {
+    init(columnCount: Int, scale: Double, showBandwidth: Bool, bandwidthWidth: CGFloat = 50, haloIndex: Int? = nil, coreGroups: [Int: [Int]] = [:]) {
         let count = min(8, max(1, columnCount))
         let factor = CGFloat(scale.isFinite ? min(1.5, max(0.75, scale)) : 1)
         let width = 4 * factor
         let gap = 2 * factor
         // Room for the low battery halo on both sides of its meter.
         let room: CGFloat = haloIndex == nil ? 0 : 4
-        let metersWidth = CGFloat(count) * width + CGFloat(count - 1) * gap + 2 + room * 2
-        meterRects = (0..<count).map { index in
-            let shift = haloIndex.map { index < $0 ? 0 : (index == $0 ? room : room * 2) } ?? 0
-            return CGRect(x: 1 + CGFloat(index) * (width + gap) + shift, y: 3, width: width, height: 16)
+        var meters: [CGRect] = [], cores: [Int: [CGRect]] = [:]
+        var x: CGFloat = 1
+        for index in 0..<count {
+            if index == haloIndex { x += room }
+            let start = x
+            if let groups = coreGroups[index], !groups.isEmpty {
+                // Thin bars 1 pt apart, with a wider gap between performance and efficiency cores.
+                var rects: [CGRect] = []
+                for size in groups {
+                    for _ in 0..<size {
+                        rects.append(CGRect(x: x, y: 3, width: 2 * factor, height: 16))
+                        x += 3 * factor
+                    }
+                    x += 2 * factor
+                }
+                x -= 3 * factor
+                cores[index] = rects
+            } else {
+                x += width
+            }
+            meters.append(CGRect(x: start, y: 3, width: x - start, height: 16))
+            if index == haloIndex { x += room }
+            x += gap
         }
+        meterRects = meters
+        coreRects = cores
+        let metersWidth = x - gap + 1
         if showBandwidth {
-            let x = metersWidth + 7
+            let textX = metersWidth + 7
             let textWidth = max(1, bandwidthWidth.isFinite ? bandwidthWidth : 50)
-            uploadRect = CGRect(x: x, y: 11, width: textWidth, height: 11)
-            downloadRect = CGRect(x: x, y: 0, width: textWidth, height: 11)
-            size = CGSize(width: x + textWidth, height: 22)
+            uploadRect = CGRect(x: textX, y: 11, width: textWidth, height: 11)
+            downloadRect = CGRect(x: textX, y: 0, width: textWidth, height: 11)
+            size = CGSize(width: textX + textWidth, height: 22)
         } else {
             uploadRect = nil
             downloadRect = nil
