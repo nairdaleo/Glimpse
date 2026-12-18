@@ -18,7 +18,7 @@ The Detailed View tab has a + Add panel menu. Panels are selected for immediate 
 open build/Glimpse.app --args --settings
 ```
 
-The output is `build/Glimpse.app`, ad-hoc signed by default. `CODESIGN_IDENTITY` selects a certificate for development signing; no private key is exported. The script bundles/re-signs Sparkle and the login helper before signing the main app. The script is safe to rerun. To build both native architectures:
+The output is `build/Glimpse.app`, ad-hoc signed by default. Ad-hoc builds are marked as development builds (`GlimpseDevelopmentBuild` in Info.plist): a DEV banner on the app icon and an orange dot beside the menu-bar meters. Builds signed with a certificate, including release candidates, are not marked. The App Store edition has blue icon bars. `CODESIGN_IDENTITY` selects a certificate for development signing; no private key is exported. The script bundles/re-signs Sparkle and the login helper before signing the main app. The script is safe to rerun. To build both native architectures:
 
 ```bash
 ARCH=universal ./scripts/build-app.sh

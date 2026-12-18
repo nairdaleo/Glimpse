@@ -147,4 +147,18 @@ final class WidgetRenderingTests: XCTestCase {
             try png.write(to: URL(fileURLWithPath: directory).appendingPathComponent("duplex.png"))
         }
     }
+
+    func testDevelopmentBuildAddsADotBesideTheMeters() throws {
+        let settings = AppSettings()
+        let snapshot = Snapshot(timestamp: 1)
+        let appearance = try XCTUnwrap(NSAppearance(named: .aqua))
+        let normal = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance)
+        let marked = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance, developmentBuild: true)
+        XCTAssertEqual(marked.size.width, normal.size.width + 7)
+        let bitmap = try XCTUnwrap(marked.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)))
+        let scale = CGFloat(bitmap.pixelsWide) / marked.size.width
+        let dot = try XCTUnwrap(bitmap.colorAt(x: Int((normal.size.width + 4.5) * scale), y: Int(5.5 * scale))?.usingColorSpace(.sRGB))
+        XCTAssertGreaterThan(dot.redComponent, 0.8)
+        XCTAssertLessThan(dot.blueComponent, 0.4)
+    }
 }

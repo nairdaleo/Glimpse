@@ -16,17 +16,21 @@ extension MeterColour {
 }
 
 enum MeterImage {
+    /// Set by scripts/build-app.sh for builds without a signing certificate.
+    static let isDevelopmentBuild = Bundle.main.object(forInfoDictionaryKey: "GlimpseDevelopmentBuild") as? Bool == true && !ScreenshotMode.isOn
+
     static func layout(settings: AppSettings, snapshot: Snapshot) -> StatusWidgetLayout {
         let labels = BandwidthReadout(upload: snapshot.readings[.upload]?.value, download: snapshot.readings[.download]?.value, bits: settings.bandwidthInBits, units: settings.bandwidthUnits)
         return StatusWidgetLayout(columnCount: settings.columns.count, scale: settings.columnScale, showBandwidth: settings.showBandwidth, bandwidthWidth: labels.width)
     }
 
-    static func make(settings: AppSettings, snapshot: Snapshot, levels: [ThresholdLevel?], secondaryLevels: [ThresholdLevel?] = [], appearance: NSAppearance) -> NSImage {
+    static func make(settings: AppSettings, snapshot: Snapshot, levels: [ThresholdLevel?], secondaryLevels: [ThresholdLevel?] = [], appearance: NSAppearance, developmentBuild: Bool = false) -> NSImage {
         let labels = BandwidthReadout(upload: snapshot.readings[.upload]?.value, download: snapshot.readings[.download]?.value, bits: settings.bandwidthInBits, units: settings.bandwidthUnits)
         let layout = StatusWidgetLayout(columnCount: settings.columns.count, scale: settings.columnScale, showBandwidth: settings.showBandwidth, bandwidthWidth: labels.width)
-        var result = NSImage(size: layout.size)
+        let size = CGSize(width: layout.size.width + (developmentBuild ? 7 : 0), height: layout.size.height)
+        var result = NSImage(size: size)
         appearance.performAsCurrentDrawingAppearance {
-            result = NSImage(size: layout.size, flipped: false) { _ in
+            result = NSImage(size: size, flipped: false) { _ in
               appearance.performAsCurrentDrawingAppearance {
                 for (index, column) in settings.columns.prefix(layout.meterRects.count).enumerated() {
                     let track = layout.meterRects[index]
@@ -91,6 +95,10 @@ enum MeterImage {
                     // Center each line's actual measured bounds in its allocated half.
                     let y = row.midY - text.size().height / 2
                     text.draw(at: CGPoint(x: row.minX, y: y))
+                }
+                if developmentBuild {
+                    NSColor.systemOrange.setFill()
+                    NSBezierPath(ovalIn: CGRect(x: layout.size.width + 2, y: 14, width: 5, height: 5)).fill()
                 }
               }
                 return true

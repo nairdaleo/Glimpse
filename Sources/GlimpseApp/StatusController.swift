@@ -150,7 +150,7 @@ final class StatusController: NSObject, NSPopoverDelegate {
         if appearance != renderedAppearance || settings.showBandwidth || IconRefresh.needsRedraw(shown: shownMeters, next: meters) || button.image == nil {
             shownMeters = meters
             renderedAppearance = appearance
-            button.image = MeterImage.make(settings: settings, snapshot: store.snapshot, levels: levels, secondaryLevels: secondaryLevels, appearance: button.effectiveAppearance)
+            button.image = MeterImage.make(settings: settings, snapshot: store.snapshot, levels: levels, secondaryLevels: secondaryLevels, appearance: button.effectiveAppearance, developmentBuild: MeterImage.isDevelopmentBuild)
         }
         if !button.title.isEmpty { button.title = "" }
         let length = max(NSStatusItem.squareLength, (button.image?.size.width ?? 0) + 8)

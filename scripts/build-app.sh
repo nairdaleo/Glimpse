@@ -28,6 +28,13 @@ fi
 # Distribution identities need the hardened runtime and a secure timestamp
 # for notarization; ad-hoc development builds keep plain signatures.
 sign_flags=(--force --sign "$signing_identity")
+# Anything built without a signing certificate is a development build: it gets a
+# DEV banner on the app icon and an orange dot in the menu bar.
+dev_build=""
+if [[ "$signing_identity" == "-" ]]; then
+    dev_build=1
+    extra_info+="<key>GlimpseDevelopmentBuild</key><true/>"
+fi
 if [[ "$signing_identity" != "-" ]]; then
     sign_flags+=(--options runtime --timestamp)
 fi
@@ -81,7 +88,7 @@ if [[ -f "$bundle/Contents/LICENSE" ]]; then
     mv "$bundle/Contents/LICENSE" "$bundle/Contents/Resources/LICENSE"
 fi
 cp LICENSE "$bundle/Contents/Resources/LICENSE"
-scripts/make-icon.sh "$bundle/Contents/Resources/Glimpse.icns" >/dev/null
+APP_STORE="$app_store" DEV_BADGE="$dev_build" scripts/make-icon.sh "$bundle/Contents/Resources/Glimpse.icns" >/dev/null
 app_sign_flags=("${sign_flags[@]}")
 helper_sign_flags=("${sign_flags[@]}")
 if [[ -z "$app_store" ]]; then

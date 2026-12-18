@@ -27,7 +27,7 @@ Sparkle 2.10.1 (direct-download edition only)
 | --- | --- |
 | Entry and modes | `GlimpseMain.swift`: `AppDelegate`; command-line modes `--diagnose` (print native readings, no UI), `--render-cards <dir>` (`CardRenderer.swift`), `--settings` |
 | State and sampling | `MonitoringStore.swift`: main-thread `@Published` snapshot/settings, settings persistence in `UserDefaults`, the sampling timer, sleep/wake and Low Power Mode handling; its private `SamplingWorker` owns the `NativeSampler` on one serial utility queue |
-| Menu-bar icon | `StatusController.swift` (status item, popover lifecycle; redraws the image only when `IconRefresh.needsRedraw` reports a visible change); cards are tap targets rather than buttons so `CopyableValue` network details copy on click), `GlobalShortcut.swift` (optional system-wide toggle shortcut, Carbon `RegisterEventHotKey`; no Accessibility permission, sandbox-safe), `MeterImage.swift` (draws the meter image), `StatusWidgetLayout.swift` / `DuplexGaugeLayout`, `BandwidthReadout.swift` |
+| Menu-bar icon | `StatusController.swift` (status item, popover lifecycle; redraws the image only when `IconRefresh.needsRedraw` reports a visible change); cards are tap targets rather than buttons so `CopyableValue` network details copy on click), `GlobalShortcut.swift` (optional system-wide toggle shortcut, Carbon `RegisterEventHotKey`; no Accessibility permission, sandbox-safe), `MeterImage.swift` (draws the meter image, plus an orange dot in development builds), `StatusWidgetLayout.swift` / `DuplexGaugeLayout`, `BandwidthReadout.swift` |
 | Dropdown panel | `StatusPanel.swift`, `StatusPanelLayout.swift` (shared sizing for the SwiftUI view and the popover), `MetricCardContent.swift` (cards and history graphs), `NetworkPresentation.swift` |
 | Settings | `SettingsView.swift` (tabs, meter and panel editors), `OrganizationDrop.swift` (AppKit drag and drop for reordering), `ColourPicker.swift`, `AboutView.swift` |
 | System services | `LifecycleServices.swift`: start at login, Sparkle updater (direct edition), **Remove Glimpse…** |
@@ -80,7 +80,7 @@ One source tree, two builds. The App Store edition is selected at build time wit
 | Script | Does |
 | --- | --- |
 | `scripts/build-app.sh` | `swift build`, assembles the `.app` bundle (Info.plist, resources, icon, Sparkle or sandbox entitlements, login helper), clears extended attributes from the App Store bundle before signing, and signs inside-out. `ARCH`, `VERSION`, `BUILD_NUMBER`, `CODESIGN_IDENTITY`, `APP_STORE` |
-| `scripts/make-icon.sh` | Renders the icon master `packaging/icon/Glimpse.svg` to `.icns` (called by `build-app.sh`) |
+| `scripts/make-icon.sh` | Renders the icon master `packaging/icon/Glimpse.svg` to `.icns` (called by `build-app.sh`). `APP_STORE=1` uses the store edition's blue bars; `DEV_BADGE=1` adds the DEV banner |
 | `scripts/make-dmg.sh` | Universal build + drag-to-Applications DMG; Developer ID signing, notarization and stapling when credentials are present |
 | `scripts/make-pkg.sh` | App Store edition `.pkg`; `--upload` sends it to App Store Connect and tags the build |
 | `scripts/release.sh` | The whole release: tests, notarized DMG, tag, GitHub release, App Store upload, Sparkle appcast, Homebrew cask |
