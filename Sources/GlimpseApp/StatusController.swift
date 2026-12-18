@@ -20,6 +20,9 @@ final class StatusController: NSObject, NSPopoverDelegate {
     private var closedOverIcon: TimeInterval?
     private var closingFromToggle = false
     private var shortcut: GlobalShortcut?
+    private var halo: BatteryHalo?
+    /// Stands in while the alert is active and the user has no battery meter.
+    private let temporaryBattery = ColumnConfiguration(metric: .battery, colour: .orange)
     /// Meter states in the image currently shown; nil forces the next redraw.
     private var shownMeters: [MeterState]?
 
@@ -67,6 +70,7 @@ final class StatusController: NSObject, NSPopoverDelegate {
             self?.displaysAsleep = false
             self?.render()
         }.store(in: &subscriptions)
+        workspace.publisher(for: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification).sink { [weak self] _ in self?.render() }.store(in: &subscriptions)
         render()
     }
 
@@ -128,7 +132,13 @@ final class StatusController: NSObject, NSPopoverDelegate {
 
     private func render() {
         guard !displaysAsleep, let button = statusItem.button else { return }
-        let settings = store.settings
+        var settings = store.settings
+        var haloIndex: Int?
+        if store.batteryAlerter.isGlowing {
+            let shown = settings.columnsShowingBattery(adding: temporaryBattery)
+            settings.columns = shown.columns
+            haloIndex = shown.index
+        }
         thresholds = thresholds.filter { id, _ in settings.columns.contains { $0.id == id } }
         downloadThresholds = downloadThresholds.filter { id, _ in settings.columns.contains { $0.id == id && $0.isCombinedNetwork } }
         let levels = settings.columns.map { column in
@@ -157,11 +167,17 @@ final class StatusController: NSObject, NSPopoverDelegate {
         if appearance != renderedAppearance || settings.showBandwidth || IconRefresh.needsRedraw(shown: shownMeters, next: meters) || button.image == nil {
             shownMeters = meters
             renderedAppearance = appearance
-            button.image = MeterImage.make(settings: settings, snapshot: store.snapshot, levels: levels, secondaryLevels: secondaryLevels, appearance: button.effectiveAppearance, batteryLow: store.batteryAlerter.isGlowing, developmentBuild: MeterImage.isDevelopmentBuild)
+            button.image = MeterImage.make(settings: settings, snapshot: store.snapshot, levels: levels, secondaryLevels: secondaryLevels, appearance: button.effectiveAppearance, haloIndex: haloIndex)
         }
         if !button.title.isEmpty { button.title = "" }
         let length = max(NSStatusItem.squareLength, (button.image?.size.width ?? 0) + 8)
         if statusItem.length != length { statusItem.length = length }
+        if let haloIndex, let width = button.image?.size.width {
+            let halo = self.halo ?? BatteryHalo(in: button)
+            self.halo = halo
+            halo.show(around: MeterImage.layout(settings: settings, snapshot: store.snapshot, haloIndex: haloIndex).meterRects[haloIndex], imageWidth: width,
+                      colour: settings.batteryAlert.glowColour.nsColor, steady: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        } else { halo?.hide() }
         if popover.isShown {
             popover.contentSize = StatusPanelLayout(settings: settings, maximumSize: maximumPanelSize).size
             popover.positioningRect = button.bounds

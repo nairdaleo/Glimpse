@@ -148,31 +148,24 @@ final class WidgetRenderingTests: XCTestCase {
         }
     }
 
-    func testDevelopmentBuildAddsADotBesideTheMeters() throws {
-        let settings = AppSettings()
-        let snapshot = Snapshot(timestamp: 1)
-        let appearance = try XCTUnwrap(NSAppearance(named: .aqua))
-        let normal = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance)
-        let marked = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance, developmentBuild: true)
-        XCTAssertEqual(marked.size.width, normal.size.width + 7)
-        let bitmap = try XCTUnwrap(marked.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)))
-        let scale = CGFloat(bitmap.pixelsWide) / marked.size.width
-        let dot = try XCTUnwrap(bitmap.colorAt(x: Int((normal.size.width + 4.5) * scale), y: Int(5.5 * scale))?.usingColorSpace(.sRGB))
-        XCTAssertGreaterThan(dot.redComponent, 0.8)
-        XCTAssertLessThan(dot.blueComponent, 0.4)
+    func testHaloMakesRoomAroundItsMeterOnly() {
+        let plain = StatusWidgetLayout(columnCount: 4, scale: 1, showBandwidth: false)
+        let halo = StatusWidgetLayout(columnCount: 4, scale: 1, showBandwidth: false, haloIndex: 2)
+        XCTAssertEqual(halo.size.width, plain.size.width + 8)
+        XCTAssertEqual(zip(halo.meterRects, plain.meterRects).map { $0.minX - $1.minX }, [0, 0, 4, 8])
     }
 
-    func testLowBatteryAddsAHaloAndSymbol() throws {
-        let appearance = try XCTUnwrap(NSAppearance(named: .aqua))
-        let settings = AppSettings()
-        let snapshot = Snapshot(timestamp: 1)
-        let normal = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance)
-        let low = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance, batteryLow: true)
-        XCTAssertEqual(low.size.width, normal.size.width + 30)
-        let bitmap = try XCTUnwrap(low.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)))
-        let scale = CGFloat(bitmap.pixelsWide) / low.size.width
-        let edge = try XCTUnwrap(bitmap.colorAt(x: Int(1 * scale), y: Int(11 * scale))?.usingColorSpace(.sRGB))
-        XCTAssertGreaterThan(edge.redComponent, 0.8)
-        XCTAssertLessThan(edge.greenComponent, 0.5)
+    @MainActor func testHaloLetsClicksThroughAndStaysCentredOnItsMeter() throws {
+        let parent = NSView(frame: NSRect(x: 0, y: 0, width: 60, height: 24))
+        let button = NSButton(frame: parent.bounds)
+        parent.addSubview(button)
+        let halo = BatteryHalo(in: button)
+        halo.show(around: CGRect(x: 24, y: 3, width: 4, height: 16), imageWidth: 32, colour: .red, steady: true)
+        button.layoutSubtreeIfNeeded()
+        XCTAssertFalse(halo.isHidden)
+        XCTAssertEqual(halo.frame.midX, 40, accuracy: 0.5) // image starts at 14, the meter's middle is 26 into it
+        XCTAssertTrue(parent.hitTest(NSPoint(x: 40, y: 12)) === button)
+        halo.hide()
+        XCTAssertTrue(halo.isHidden)
     }
 }

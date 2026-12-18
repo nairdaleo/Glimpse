@@ -29,7 +29,7 @@ fi
 # for notarization; ad-hoc development builds keep plain signatures.
 sign_flags=(--force --sign "$signing_identity")
 # Anything built without a signing certificate is a development build: it gets a
-# DEV banner on the app icon and an orange dot in the menu bar.
+# DEV banner on the app icon and a DEV marker in the panel and About.
 dev_build=""
 if [[ "$signing_identity" == "-" ]]; then
     dev_build=1

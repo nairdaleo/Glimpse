@@ -6,7 +6,7 @@ import GlimpseCore
 /// Decides when the low battery alert fires and delivers the chosen kinds.
 @MainActor
 final class BatteryAlerter: NSObject, ObservableObject {
-    /// True while the menu-bar icon should glow.
+    /// True while the battery meter should glow.
     @Published private(set) var isGlowing = false
     /// True when macOS will not show Glimpse's notifications.
     @Published private(set) var notificationsDenied = false
@@ -49,7 +49,7 @@ final class BatteryAlerter: NSObject, ObservableObject {
         let preview = previews
         refreshGlow()
         deliver(level: MetricPresentation.formatted(value: level ?? Double(settings.threshold), metric: .battery))
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
             guard let self, self.previews == preview else { return }
             self.previewing = false
             self.refreshGlow()

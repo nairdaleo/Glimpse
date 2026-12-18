@@ -391,6 +391,7 @@ struct BatteryAlertSection: View {
                         Toggle("Menu-bar glow", isOn: binding(\.glow))
                         Toggle("Sound", isOn: binding(\.sound))
                     }
+                    if alert.glow { PaletteColourPicker(title: "Glow colour", selection: binding(\.glowColour)) }
                     if alert.notification && alerter.notificationsDenied {
                         caption("Notifications from Glimpse are turned off in System Settings.")
                         Button("Open System Settings") { openNotificationSettings() }

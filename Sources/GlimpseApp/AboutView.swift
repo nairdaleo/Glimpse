@@ -23,7 +23,10 @@ struct AboutView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "chart.bar.xaxis").font(.system(size: 28)).foregroundColor(.accentColor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Glimpse").font(.title2.weight(.semibold))
+                        HStack(spacing: 6) {
+                            Text("Glimpse").font(.title2.weight(.semibold))
+                            DevelopmentBadge()
+                        }
                         Text("Version \(version) (\(build))").foregroundColor(.secondary)
                     }
                 }

@@ -66,6 +66,7 @@ struct StatusPanel: View {
         HStack(spacing: 6) {
             Image(systemName: "chart.bar.xaxis").font(.system(size: 12)).foregroundColor(.accentColor)
             Text("Glimpse").font(.system(size: 17, weight: .semibold, design: .rounded)).lineLimit(1)
+            DevelopmentBadge()
             Spacer(minLength: 4)
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 let age = max(0, Int(ProcessInfo.processInfo.systemUptime - store.snapshot.timestamp))

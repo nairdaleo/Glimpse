@@ -49,19 +49,6 @@ enum CardRenderer {
                 }
             }
         }
-        for (scheme, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
-            for (name, low, monochrome) in [("normal", false, false), ("battery-low", true, false), ("battery-low-mono", true, true)] {
-                var settings = settings
-                settings.monochrome = monochrome
-                guard let appearance = NSAppearance(named: appearanceName) else { continue }
-                let image = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance, batteryLow: low, developmentBuild: MeterImage.isDevelopmentBuild)
-                let view = NSHostingView(rootView: Image(nsImage: image).padding(6).background(scheme == "dark" ? Color.black : Color.white))
-                view.frame = NSRect(origin: .zero, size: view.fittingSize)
-                guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
-                view.cacheDisplay(in: view.bounds, to: bitmap)
-                try? bitmap.representation(using: .png, properties: [:])?.write(to: url.appendingPathComponent("menubar-\(name)-\(scheme).png"))
-            }
-        }
         print("Rendered \(count) cards from \(settings.panels.count) saved panels to \(url.path)")
     }
 }

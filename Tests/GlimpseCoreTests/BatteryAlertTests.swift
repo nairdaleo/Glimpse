@@ -63,4 +63,17 @@ final class BatteryAlertTests: XCTestCase {
         let copy = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
         XCTAssertEqual(copy.batteryAlert, settings.batteryAlert)
     }
+
+    func testGlowUsesTheBatteryMeterOrAddsOne() {
+        let battery = ColumnConfiguration(metric: .battery, colour: .orange)
+        var settings = AppSettings.initial
+        XCTAssertEqual(settings.columnsShowingBattery(adding: battery).index, 3)
+        XCTAssertEqual(settings.columnsShowingBattery(adding: battery).columns, settings.columns)
+        settings = AppSettings()
+        XCTAssertEqual(settings.columnsShowingBattery(adding: battery).columns, settings.columns + [battery])
+        settings.columns = (0..<8).map { _ in ColumnConfiguration(metric: .cpu, colour: .mint) }
+        let full = settings.columnsShowingBattery(adding: battery)
+        XCTAssertEqual(full.columns.count, 8)
+        XCTAssertEqual(full.columns[full.index], battery)
+    }
 }

@@ -5,6 +5,7 @@ public struct BatteryAlertSettings: Codable, Equatable, Sendable {
     public var threshold = 20
     public var notification = true
     public var glow = true
+    public var glowColour = MeterColour.custom(red: 1, green: 0.23, blue: 0.19)
     public var sound = false
     public init() {}
 
@@ -15,6 +16,7 @@ public struct BatteryAlertSettings: Codable, Equatable, Sendable {
         threshold = (try? values.decode(Int.self, forKey: .threshold)) ?? threshold
         notification = (try? values.decode(Bool.self, forKey: .notification)) ?? notification
         glow = (try? values.decode(Bool.self, forKey: .glow)) ?? glow
+        glowColour = (try? values.decode(MeterColour.self, forKey: .glowColour)) ?? glowColour
         sound = (try? values.decode(Bool.self, forKey: .sound)) ?? sound
     }
 
@@ -22,6 +24,17 @@ public struct BatteryAlertSettings: Codable, Equatable, Sendable {
         var result = self
         if !Self.thresholds.contains(threshold) { result.threshold = BatteryAlertSettings().threshold }
         return result
+    }
+}
+
+extension AppSettings {
+    /// The meters to draw while the battery bar glows, and which one is the battery.
+    /// Without a battery meter one is shown for as long as the alert lasts, in the
+    /// last place when all eight are taken.
+    public func columnsShowingBattery(adding battery: ColumnConfiguration) -> (columns: [ColumnConfiguration], index: Int) {
+        if let index = columns.firstIndex(where: { $0.metric == .battery }) { return (columns, index) }
+        let shown = Array(columns.prefix(7)) + [battery]
+        return (shown, shown.count - 1)
     }
 }
 
