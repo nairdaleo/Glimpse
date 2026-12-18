@@ -76,4 +76,13 @@ final class BatteryAlertTests: XCTestCase {
         XCTAssertEqual(full.columns.count, 8)
         XCTAssertEqual(full.columns[full.index], battery)
     }
+
+    func testPulseSpeedStaysWithinSafeLimits() {
+        func saved(_ seconds: Double) -> Double {
+            var settings = AppSettings()
+            settings.batteryAlert.pulseSeconds = seconds
+            return settings.validated().batteryAlert.pulseSeconds
+        }
+        XCTAssertEqual([0, -1, 0.01, 0.5, 1.2, 10, 99, .nan].map(saved), [0, 0, 0.5, 0.5, 1.2, 10, 10, 2])
+    }
 }

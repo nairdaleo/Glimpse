@@ -160,7 +160,7 @@ final class WidgetRenderingTests: XCTestCase {
         let button = NSButton(frame: parent.bounds)
         parent.addSubview(button)
         let halo = BatteryHalo(in: button)
-        halo.show(around: CGRect(x: 24, y: 3, width: 4, height: 16), imageWidth: 32, colour: .red, steady: true)
+        halo.show(around: CGRect(x: 24, y: 3, width: 4, height: 16), imageWidth: 32, colour: .red, pulse: 0)
         button.layoutSubtreeIfNeeded()
         XCTAssertFalse(halo.isHidden)
         XCTAssertEqual(halo.frame.midX, 40, accuracy: 0.5) // image starts at 14, the meter's middle is 26 into it

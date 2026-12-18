@@ -20,7 +20,7 @@ Status: approved 2026-12-18. Size: small change. First of three separate feature
 - Fires at or below the threshold while on battery power. Re-arms at threshold + 3 points, so hovering cannot repeat it. Unplugging again while still low does not repeat the notification or sound.
 - A missing reading changes nothing. Sleep does not re-arm it. Quitting does: relaunching while low alerts once.
 - **Notification:** permission is requested when the kind is turned on. If it is denied, settings say so and offer a button to System Settings.
-- **Glow (changed by the owner 2026-12-18):** a slowly breathing halo around the battery meter in a selectable colour (default red). With Reduce Motion it is steady. It stays until the battery is plugged in or re-armed. Without a battery meter one appears while the alert is active.
+- **Glow (changed by the owner 2026-12-18):** a pulsing halo around the battery meter in a selectable colour (default red). People type the length of a pulse: 0.5 to 10 seconds (default 2), or 0 for steady, because fast pulsing gets attention but can make some people anxious. The lower limit stays under three flashes a second. With Reduce Motion it is always steady. It stays until the battery is plugged in or re-armed. Without a battery meter one appears while the alert is active.
 - **Sound:** one system sound. The notification itself is silent, so two sounds never overlap. The app's sound is not silenced by Focus.
 - **VoiceOver:** the menu-bar label starts with "Battery low" and the level while the alert is active; an announcement is made when it fires without a notification.
 - A "Test alert" button plays the selected kinds. On Macs without a battery the section is replaced by "No internal battery".

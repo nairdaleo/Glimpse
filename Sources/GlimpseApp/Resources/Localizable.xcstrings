@@ -4813,6 +4813,52 @@
         }
       }
     },
+    "From 0.5 (fast) to 10 (slow). Enter 0 for a steady glow.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von 0,5 (schnell) bis 10 (langsam). Gib 0 ein, damit es gleichmäßig leuchtet."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 0.5 (rápido) a 10 (lento). Escribe 0 para un resplandor fijo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 0,5 (rapide) à 10 (lent). Saisis 0 pour une lueur fixe."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 0,5 (rapide) à 10 (lent). Saisis 0 pour une lueur fixe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.5（速い）〜10（遅い）。0を入力すると点灯したままになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.5(빠름)~10(느림). 0을 입력하면 깜박이지 않고 계속 켜져 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 0,5 (rápido) a 10 (lento). Digite 0 para um brilho fixo."
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "de": {
@@ -8909,6 +8955,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Domínios de pesquisa"
+          }
+        }
+      }
+    },
+    "Seconds per pulse": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekunden pro Puls"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundos por pulso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondes par pulsation"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondes par pulsation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点滅1回の秒数"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깜박임 1회당 시간(초)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundos por pulso"
           }
         }
       }

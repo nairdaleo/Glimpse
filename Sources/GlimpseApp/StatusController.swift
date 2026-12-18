@@ -176,7 +176,7 @@ final class StatusController: NSObject, NSPopoverDelegate {
             let halo = self.halo ?? BatteryHalo(in: button)
             self.halo = halo
             halo.show(around: MeterImage.layout(settings: settings, snapshot: store.snapshot, haloIndex: haloIndex).meterRects[haloIndex], imageWidth: width,
-                      colour: settings.batteryAlert.glowColour.nsColor, steady: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+                      colour: settings.batteryAlert.glowColour.nsColor, pulse: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : settings.batteryAlert.pulseSeconds)
         } else { halo?.hide() }
         if popover.isShown {
             popover.contentSize = StatusPanelLayout(settings: settings, maximumSize: maximumPanelSize).size

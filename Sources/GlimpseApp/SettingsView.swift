@@ -391,7 +391,15 @@ struct BatteryAlertSection: View {
                         Toggle("Menu-bar glow", isOn: binding(\.glow))
                         Toggle("Sound", isOn: binding(\.sound))
                     }
-                    if alert.glow { PaletteColourPicker(title: "Glow colour", selection: binding(\.glowColour)) }
+                    if alert.glow {
+                        PaletteColourPicker(title: "Glow colour", selection: binding(\.glowColour))
+                        HStack(spacing: 6) {
+                            Text("Seconds per pulse")
+                            DecimalField(placeholder: "2", value: binding(\.pulseSeconds)).frame(width: 50)
+                                .accessibilityLabel("Seconds per pulse")
+                        }
+                        caption("From 0.5 (fast) to 10 (slow). Enter 0 for a steady glow.")
+                    }
                     if alert.notification && alerter.notificationsDenied {
                         caption("Notifications from Glimpse are turned off in System Settings.")
                         Button("Open System Settings") { openNotificationSettings() }
