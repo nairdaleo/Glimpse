@@ -31,6 +31,7 @@
 - **One compact icon.** One to eight thin meters live in a single menu-bar item. They fill and change colour as your Mac works.
 - **Click for detail.** A panel you arrange yourself shows exact readings and short histories for CPU, memory, network, battery, disk and thermal state.
 - **Yours to arrange.** Choose each meter's metric, order, width and colour, with optional warning and critical thresholds.
+- **Low battery alert.** Opt in to a notification, a steady menu-bar glow with a battery symbol, a sound, or any mix, at the level you choose.
 - **Every network interface.** Upload and download per interface (Wi-Fi, Ethernet and more), side by side or on Auto. They are never added together.
 - **Light and native.** Reads the system's own counters, with no subprocess polling, and pauses while your Mac sleeps. Measured numbers are in [docs/performance.md](docs/performance.md).
 - **Private.** No account, no analytics, no network requests. Settings and readings stay on your Mac.

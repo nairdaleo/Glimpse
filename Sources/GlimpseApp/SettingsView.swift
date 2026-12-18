@@ -308,6 +308,8 @@ struct SettingsView: View {
             Divider()
             ShortcutRecorder(store: store)
             Divider()
+            BatteryAlertSection(store: store, alerter: store.batteryAlerter)
+            Divider()
             Toggle("Automatically check for updates", isOn: Binding(get: { services.automaticChecks }, set: { services.setAutomaticChecks($0) }))
                 .disabled(!services.updateConfigured)
             Toggle("Automatically download updates", isOn: Binding(get: { services.automaticDownloads }, set: { services.setAutomaticDownloads($0) }))
@@ -366,6 +368,63 @@ struct SettingsView: View {
         formatter.maximumFractionDigits = 2
         return formatter
     }()
+}
+
+struct BatteryAlertSection: View {
+    @ObservedObject var store: MonitoringStore
+    @ObservedObject var alerter: BatteryAlerter
+
+    private var alert: BatteryAlertSettings { store.settings.batteryAlert }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Alert me if the battery is low", isOn: binding(\.isEnabled)).disabled(!store.hasBattery)
+            if !store.hasBattery {
+                caption("No internal battery")
+            } else if alert.isEnabled {
+                VStack(alignment: .leading, spacing: 8) {
+                    Picker("Alert at or below", selection: binding(\.threshold)) {
+                        ForEach(BatteryAlertSettings.thresholds, id: \.self) { Text(verbatim: "\($0)%").tag($0) }
+                    }.fixedSize()
+                    HStack(spacing: 16) {
+                        Toggle("Notification", isOn: binding(\.notification))
+                        Toggle("Menu-bar glow", isOn: binding(\.glow))
+                        Toggle("Sound", isOn: binding(\.sound))
+                    }
+                    if alert.notification && alerter.notificationsDenied {
+                        caption("Notifications from Glimpse are turned off in System Settings.")
+                        Button("Open System Settings") { openNotificationSettings() }
+                    }
+                    if !alert.notification && !alert.glow && !alert.sound {
+                        caption("Choose at least one kind of alert.")
+                    }
+                    caption("Alerts once while running on battery power, and again only after the battery has charged above this level.")
+                    Button("Test alert") { alerter.test(level: store.snapshot.readings[.battery]?.value, settings: alert) }
+                        .disabled(!alert.notification && !alert.glow && !alert.sound)
+                }.padding(.leading, 20)
+            }
+        }
+        .onAppear { alerter.refreshPermission() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in alerter.refreshPermission() }
+    }
+
+    private func caption(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func binding<Value>(_ keyPath: WritableKeyPath<BatteryAlertSettings, Value>) -> Binding<Value> {
+        Binding(get: { alert[keyPath: keyPath] }, set: { value in
+            let asked = alert.isEnabled && alert.notification
+            store.change { $0.batteryAlert[keyPath: keyPath] = value }
+            if !asked && alert.isEnabled && alert.notification { alerter.requestPermission() }
+        })
+    }
+
+    private func openNotificationSettings() {
+        let pane: String
+        if #available(macOS 13.0, *) { pane = "com.apple.Notifications-Settings.extension" } else { pane = "com.apple.preference.notifications" }
+        if let url = URL(string: "x-apple.systempreferences:\(pane)") { NSWorkspace.shared.open(url) }
+    }
 }
 
 /// Where a dragged panel card would land if dropped now, computed by running

@@ -161,4 +161,18 @@ final class WidgetRenderingTests: XCTestCase {
         XCTAssertGreaterThan(dot.redComponent, 0.8)
         XCTAssertLessThan(dot.blueComponent, 0.4)
     }
+
+    func testLowBatteryAddsAHaloAndSymbol() throws {
+        let appearance = try XCTUnwrap(NSAppearance(named: .aqua))
+        let settings = AppSettings()
+        let snapshot = Snapshot(timestamp: 1)
+        let normal = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance)
+        let low = MeterImage.make(settings: settings, snapshot: snapshot, levels: [], appearance: appearance, batteryLow: true)
+        XCTAssertEqual(low.size.width, normal.size.width + 30)
+        let bitmap = try XCTUnwrap(low.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)))
+        let scale = CGFloat(bitmap.pixelsWide) / low.size.width
+        let edge = try XCTUnwrap(bitmap.colorAt(x: Int(1 * scale), y: Int(11 * scale))?.usingColorSpace(.sRGB))
+        XCTAssertGreaterThan(edge.redComponent, 0.8)
+        XCTAssertLessThan(edge.greenComponent, 0.5)
+    }
 }

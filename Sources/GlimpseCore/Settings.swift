@@ -254,6 +254,7 @@ public struct AppSettings: Codable, Sendable {
     public var bandwidthUnits: CapacityUnits
     /// Optional global shortcut that toggles the detailed panel; nil means none.
     public var panelShortcut: KeyboardShortcut?
+    public var batteryAlert: BatteryAlertSettings
 
     public init() {
         columns = [ColumnConfiguration(metric: .cpu, colour: .mint), ColumnConfiguration(metric: .memory, colour: .purple), ColumnConfiguration(metric: .download, colour: .blue)]
@@ -272,6 +273,7 @@ public struct AppSettings: Codable, Sendable {
         capacityUnits = .si
         bandwidthUnits = .si
         panelShortcut = nil
+        batteryAlert = BatteryAlertSettings()
     }
 
     /// What a new install (and Reset settings) starts with: the layout shown in the App Store
@@ -332,7 +334,7 @@ public struct AppSettings: Codable, Sendable {
         }
     }
 
-    private enum CodingKeys: String, CodingKey { case columns, columnScale, panels, panelMetrics, panelColumns, panelCardWidth, panelAppearances, showBandwidth, bandwidthInBits, networkInterface, networkCeiling, uploadCeiling, refreshInterval, monochrome, capacityUnits, bandwidthUnits, panelShortcut }
+    private enum CodingKeys: String, CodingKey { case columns, columnScale, panels, panelMetrics, panelColumns, panelCardWidth, panelAppearances, showBandwidth, bandwidthInBits, networkInterface, networkCeiling, uploadCeiling, refreshInterval, monochrome, capacityUnits, bandwidthUnits, panelShortcut, batteryAlert }
     public init(from decoder: Decoder) throws {
         self.init()
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -364,6 +366,7 @@ public struct AppSettings: Codable, Sendable {
         refreshInterval = (try? values.decode(Double.self, forKey: .refreshInterval)) ?? refreshInterval
         monochrome = (try? values.decode(Bool.self, forKey: .monochrome)) ?? monochrome
         panelShortcut = try? values.decodeIfPresent(KeyboardShortcut.self, forKey: .panelShortcut)
+        batteryAlert = (try? values.decode(BatteryAlertSettings.self, forKey: .batteryAlert)) ?? batteryAlert
         capacityUnits = (try? values.decode(CapacityUnits.self, forKey: .capacityUnits)) ?? capacityUnits
         bandwidthUnits = (try? values.decode(CapacityUnits.self, forKey: .bandwidthUnits)) ?? bandwidthUnits
         self = validated()
@@ -386,6 +389,7 @@ public struct AppSettings: Codable, Sendable {
         try values.encode(refreshInterval, forKey: .refreshInterval)
         try values.encode(monochrome, forKey: .monochrome)
         try values.encodeIfPresent(panelShortcut, forKey: .panelShortcut)
+        try values.encode(batteryAlert, forKey: .batteryAlert)
         try values.encode(capacityUnits, forKey: .capacityUnits)
         try values.encode(bandwidthUnits, forKey: .bandwidthUnits)
     }
@@ -423,6 +427,7 @@ public struct AppSettings: Codable, Sendable {
         if !uploadCeiling.isFinite || uploadCeiling <= 0 { result.uploadCeiling = result.networkCeiling }
         result.refreshInterval = refreshInterval.isFinite ? min(60, max(1, refreshInterval)) : defaults.refreshInterval
         result.networkInterface = cleanedInterface(networkInterface)
+        result.batteryAlert = batteryAlert.validated()
         return result
     }
 }

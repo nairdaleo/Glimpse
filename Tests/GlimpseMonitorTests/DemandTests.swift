@@ -67,4 +67,15 @@ final class DemandTests: XCTestCase {
         XCTAssertNil(reset.readings[.download]?.value)
         XCTAssertNil(reset.readings[.upload]?.value)
     }
+
+    func testBatteryAlertSamplesTheBatteryWithoutAMeter() {
+        let sampler = NativeSampler(networkReader: { [] })
+        var settings = AppSettings()
+        settings.columns = [ColumnConfiguration(metric: .memory, colour: .mint)]
+        XCTAssertNil(sampler.sample(settings: settings, detailVisible: false).readings[.battery])
+        settings.batteryAlert.isEnabled = true
+        let reading = sampler.sample(settings: settings, detailVisible: false).readings[.battery]
+        XCTAssertNotNil(reading)
+        if reading?.value != nil { XCTAssertNotNil(reading?.onBattery) }
+    }
 }

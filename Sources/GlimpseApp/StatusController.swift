@@ -47,6 +47,13 @@ final class StatusController: NSObject, NSPopoverDelegate {
             }
         }
         store.$settings.sink { [weak self] _ in self?.shownMeters = nil }.store(in: &subscriptions)
+        store.batteryAlerter.$isGlowing.dropFirst().sink { [weak self] _ in
+            // As above: redraw after the published value settles.
+            DispatchQueue.main.async {
+                self?.shownMeters = nil
+                self?.render()
+            }
+        }.store(in: &subscriptions)
         shortcut = GlobalShortcut { [weak self] in self?.togglePanel() }
         store.$settings.map(\.panelShortcut).removeDuplicates().sink { [weak self] value in
             guard let self else { return }
@@ -150,7 +157,7 @@ final class StatusController: NSObject, NSPopoverDelegate {
         if appearance != renderedAppearance || settings.showBandwidth || IconRefresh.needsRedraw(shown: shownMeters, next: meters) || button.image == nil {
             shownMeters = meters
             renderedAppearance = appearance
-            button.image = MeterImage.make(settings: settings, snapshot: store.snapshot, levels: levels, secondaryLevels: secondaryLevels, appearance: button.effectiveAppearance, developmentBuild: MeterImage.isDevelopmentBuild)
+            button.image = MeterImage.make(settings: settings, snapshot: store.snapshot, levels: levels, secondaryLevels: secondaryLevels, appearance: button.effectiveAppearance, batteryLow: store.batteryAlerter.isGlowing, developmentBuild: MeterImage.isDevelopmentBuild)
         }
         if !button.title.isEmpty { button.title = "" }
         let length = max(NSStatusItem.squareLength, (button.image?.size.width ?? 0) + 8)
@@ -167,7 +174,8 @@ final class StatusController: NSObject, NSPopoverDelegate {
             }
             return "\(column.displayTitle)\(column.isNetwork ? " (" + (column.networkInterface ?? String(localized: "Auto")) + ")" : ""): \(MetricPresentation.formatted(value: store.snapshot.displayReading(for: column.metric, interface: column.networkInterface)?.value, metric: column.metric, bits: settings.bandwidthInBits, units: settings.bandwidthUnits))"
         }.joined(separator: ", ")
-        button.toolTip = summary
-        button.setAccessibilityLabel(String(localized: "Glimpse. \(summary). Show detailed status."))
+        let warning = store.batteryAlerter.lowLevel.map { String(localized: "Battery low: \($0)") + ". " } ?? ""
+        button.toolTip = warning + summary
+        button.setAccessibilityLabel(warning + String(localized: "Glimpse. \(summary). Show detailed status."))
     }
 }

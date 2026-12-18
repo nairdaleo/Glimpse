@@ -20,7 +20,10 @@ public struct MetricReading: Sendable {
     public var value: Double?
     public var detail: String
     public var timestamp: TimeInterval
-    public init(value: Double?, detail: String, timestamp: TimeInterval) {
+    /// Battery only: whether the Mac is running from it; nil when unknown.
+    public var onBattery: Bool?
+    public init(value: Double?, detail: String, timestamp: TimeInterval, onBattery: Bool? = nil) {
+        self.onBattery = onBattery
         self.value = value
         self.detail = detail
         self.timestamp = timestamp

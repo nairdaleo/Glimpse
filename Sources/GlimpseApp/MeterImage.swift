@@ -24,14 +24,38 @@ enum MeterImage {
         return StatusWidgetLayout(columnCount: settings.columns.count, scale: settings.columnScale, showBandwidth: settings.showBandwidth, bandwidthWidth: labels.width)
     }
 
-    static func make(settings: AppSettings, snapshot: Snapshot, levels: [ThresholdLevel?], secondaryLevels: [ThresholdLevel?] = [], appearance: NSAppearance, developmentBuild: Bool = false) -> NSImage {
+    static func make(settings: AppSettings, snapshot: Snapshot, levels: [ThresholdLevel?], secondaryLevels: [ThresholdLevel?] = [], appearance: NSAppearance, batteryLow: Bool = false, developmentBuild: Bool = false) -> NSImage {
         let labels = BandwidthReadout(upload: snapshot.readings[.upload]?.value, download: snapshot.readings[.download]?.value, bits: settings.bandwidthInBits, units: settings.bandwidthUnits)
         let layout = StatusWidgetLayout(columnCount: settings.columns.count, scale: settings.columnScale, showBandwidth: settings.showBandwidth, bandwidthWidth: labels.width)
-        let size = CGSize(width: layout.size.width + (developmentBuild ? 7 : 0), height: layout.size.height)
+        // Low battery: a halo around the widget, then a battery symbol, so colour is never the only cue.
+        let inset: CGFloat = batteryLow ? 4 : 0
+        let haloWidth = layout.size.width + inset * 2
+        let symbolWidth: CGFloat = batteryLow ? 22 : 0
+        let size = CGSize(width: haloWidth + symbolWidth + (developmentBuild ? 7 : 0), height: layout.size.height)
         var result = NSImage(size: size)
         appearance.performAsCurrentDrawingAppearance {
             result = NSImage(size: size, flipped: false) { _ in
               appearance.performAsCurrentDrawingAppearance {
+                if batteryLow {
+                    let alert = settings.monochrome ? NSColor.labelColor : .systemRed
+                    let halo = NSBezierPath(roundedRect: CGRect(x: 1, y: 1, width: haloWidth - 2, height: size.height - 2), xRadius: 5, yRadius: 5)
+                    alert.withAlphaComponent(0.22).setFill()
+                    halo.fill()
+                    alert.setStroke()
+                    halo.lineWidth = 1.5
+                    halo.stroke()
+                    // SF Symbols 1 name, available on macOS 12.
+                    let symbol = NSImage(systemSymbolName: "battery.25", accessibilityDescription: nil)?
+                        .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 12, weight: .medium).applying(.init(paletteColors: [alert])))
+                    if let symbol {
+                        let scale = min(1, 19 / symbol.size.width)
+                        let fitted = CGSize(width: symbol.size.width * scale, height: symbol.size.height * scale)
+                        symbol.draw(in: CGRect(origin: CGPoint(x: haloWidth + 2, y: (size.height - fitted.height) / 2), size: fitted))
+                    }
+                }
+                NSGraphicsContext.saveGraphicsState()
+                defer { NSGraphicsContext.restoreGraphicsState() }
+                NSGraphicsContext.current?.cgContext.translateBy(x: inset, y: 0)
                 for (index, column) in settings.columns.prefix(layout.meterRects.count).enumerated() {
                     let track = layout.meterRects[index]
                     NSColor.labelColor.withAlphaComponent(0.18).setFill()
@@ -98,7 +122,7 @@ enum MeterImage {
                 }
                 if developmentBuild {
                     NSColor.systemOrange.setFill()
-                    NSBezierPath(ovalIn: CGRect(x: layout.size.width + 2, y: 14, width: 5, height: 5)).fill()
+                    NSBezierPath(ovalIn: CGRect(x: haloWidth + symbolWidth - inset + 2, y: 14, width: 5, height: 5)).fill()
                 }
               }
                 return true

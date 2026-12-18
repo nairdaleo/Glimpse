@@ -13,6 +13,9 @@ final class MonitoringStore: ObservableObject {
     /// True when the saved panel shortcut could not be registered (another app owns it).
     @Published var shortcutUnavailable = false
 
+    let batteryAlerter = BatteryAlerter()
+    let hasBattery = NativeSampler.hasInternalBattery()
+
     private let worker = SamplingWorker()
     private let defaults: UserDefaults
     private var timer: DispatchSourceTimer?
@@ -124,6 +127,7 @@ final class MonitoringStore: ObservableObject {
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self, self.generation == version else { return }
                     let result = ScreenshotMode.isOn ? result.screenshotSafe : result
+                    self.batteryAlerter.update(result.readings[.battery], settings: configuration.batteryAlert)
                     self.snapshot = result
                     self.history.append(result)
                     self.networkHistory.append(result)

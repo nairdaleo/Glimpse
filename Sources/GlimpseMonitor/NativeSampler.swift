@@ -41,6 +41,16 @@ public final class NativeSampler {
         readMetadata = metadataReader
     }
 
+    /// Whether this Mac has a battery to alert about.
+    public static func hasInternalBattery() -> Bool {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] else { return false }
+        return sources.contains { source in
+            let description = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any]
+            return description?[kIOPSTypeKey] as? String == kIOPSInternalBatteryType
+        }
+    }
+
     public func resetBaselines() {
         cpuBaseline = nil
         coreBaselines = []
@@ -56,6 +66,7 @@ public final class NativeSampler {
         var demanded = Set(settings.columns.flatMap(\.requiredMetrics))
         if detailVisible { demanded.formUnion(settings.panels.flatMap(\.requiredMetrics)) }
         if settings.showBandwidth { demanded.formUnion([.download, .upload]) }
+        if settings.batteryAlert.isEnabled { demanded.insert(.battery) }
         var readings: [MetricID: MetricReading] = [:]
         var cpuCores: [Double] = []
         if demanded.contains(.cpu) {
@@ -329,7 +340,7 @@ enum NativeSystemReader {
             if let cycles = (smart?["CycleCount"] as? NSNumber)?.intValue { health.append(String(localized: "\(cycles) cycles", comment: "Battery charge cycle count")) }
             if !health.isEmpty { lines.append(health.joined(separator: " · ")) }
             return MetricReading(value: min(100, max(0, current.doubleValue / maximum.doubleValue * 100)),
-                                 detail: lines.joined(separator: "\n"), timestamp: timestamp)
+                                 detail: lines.joined(separator: "\n"), timestamp: timestamp, onBattery: state.map { $0 != kIOPSACPowerValue })
         }
         return MetricReading(value: nil, detail: String(localized: "No internal battery"), timestamp: timestamp)
     }

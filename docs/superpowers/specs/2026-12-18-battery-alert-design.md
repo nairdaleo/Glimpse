@@ -1,6 +1,6 @@
 # Low battery alert
 
-Status: awaiting approval. Size: small change. First of three separate features (then CPU cores, then top apps).
+Status: approved 2026-12-18. Size: small change. First of three separate features (then CPU cores, then top apps).
 
 **Why:** tell people their battery is low in a way that suits them, including people who miss a small colour change or a brief banner.
 
