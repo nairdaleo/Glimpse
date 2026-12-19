@@ -1,0 +1,5 @@
+• Warnung bei niedrigem Akkustand: Wähle den Schwellenwert und lass dich per Mitteilung, leuchtender Akku-Anzeige, Ton oder einer beliebigen Kombination warnen.
+• Farbe und Pulsgeschwindigkeit des Leuchtens stellst du selbst ein; es kann auch gleichmäßig leuchten.
+• Die CPU-Karte zeigt jeden Kern, getrennt nach Leistungs- und Effizienzkernen.
+• Die CPU-Anzeige in der Menüleiste zeigt wahlweise einen gemeinsamen Balken oder jeden Kern einzeln.
+• Das App-Symbol hat jetzt blaue Balken.

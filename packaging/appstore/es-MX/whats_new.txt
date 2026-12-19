@@ -1,0 +1,5 @@
+• Alerta de batería baja: elige el nivel y recibe una notificación, un resplandor en el medidor de batería, un sonido o cualquier combinación.
+• Elige el color y la velocidad del pulso del resplandor, o déjalo fijo.
+• La tarjeta de CPU muestra cada núcleo, con los de rendimiento y los de eficiencia agrupados por separado.
+• El medidor de CPU de la barra de menús puede mostrar una sola barra combinada o cada núcleo.
+• El ícono de la app ahora tiene barras azules.

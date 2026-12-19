@@ -1,0 +1,5 @@
+• Alerte de batterie faible : choisis le niveau, puis reçois une notification, une lueur sur l’indicateur de batterie, un son, ou toute combinaison des trois.
+• Règle la couleur et la vitesse de pulsation de la lueur, ou garde-la fixe.
+• La carte du processeur affiche chaque cœur, avec les cœurs de performance et d’efficacité regroupés séparément.
+• L’indicateur du processeur dans la barre des menus peut afficher une seule barre combinée ou chaque cœur.
+• L’icône de l’app a maintenant des barres bleues.

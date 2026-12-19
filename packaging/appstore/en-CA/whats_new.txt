@@ -1,0 +1,5 @@
+• Low battery alert: choose the level, then get a notification, a glowing battery meter, a sound, or any mix of them.
+• Set the glow's colour and pulse speed, or keep it steady.
+• The CPU card shows every core, with performance and efficiency cores grouped separately.
+• The menu-bar CPU meter can show one combined bar or every core.
+• The app icon has new blue bars.

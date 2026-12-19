@@ -1,0 +1,5 @@
+• Alerta de bateria fraca: escolha o nível e receba uma notificação, um brilho no medidor de bateria, um som ou qualquer combinação deles.
+• Defina a cor e a velocidade do pulso do brilho, ou deixe-o fixo.
+• O cartão de CPU mostra cada núcleo, com os de desempenho e os de eficiência agrupados separadamente.
+• O medidor de CPU na barra de menus pode mostrar uma única barra combinada ou cada núcleo.
+• O ícone do app agora tem barras azuis.
