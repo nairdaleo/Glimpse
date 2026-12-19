@@ -43,8 +43,15 @@ public enum TopAppsRanking {
     }
 
     public static func rank(_ usage: [(id: String, value: Double)], minimum: Double) -> [AppUsage] {
-        let totals = Dictionary(usage.map { ($0.id, $0.value) }, uniquingKeysWith: +)
-        return Array(totals.filter { $0.value.isFinite && $0.value >= minimum }.map { AppUsage(id: $0.key, value: $0.value) }
-            .sorted { $0.value == $1.value ? $0.id < $1.id : $0.value > $1.value }.prefix(limit))
+        var totals: [String: Double] = [:]
+        for entry in usage { totals[entry.id, default: 0] += entry.value }
+        // Separate typed steps: older Swift compilers give up on this as one expression.
+        let apps: [AppUsage] = totals.compactMap { id, value in
+            value.isFinite && value >= minimum ? AppUsage(id: id, value: value) : nil
+        }
+        let sorted: [AppUsage] = apps.sorted { (a: AppUsage, b: AppUsage) -> Bool in
+            a.value == b.value ? a.id < b.id : a.value > b.value
+        }
+        return Array(sorted.prefix(limit))
     }
 }
