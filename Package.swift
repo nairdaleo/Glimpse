@@ -22,7 +22,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "GlimpseCore"),
-        .target(name: "GlimpseMonitor", dependencies: ["GlimpseCore"]),
+        .target(name: "GlimpseMonitor", dependencies: ["GlimpseCore"], swiftSettings: appStore ? [.define("APP_STORE")] : []),
         .executableTarget(name: "GlimpseApp", dependencies: ["GlimpseCore", "GlimpseMonitor"] + (appStore ? [] : [.product(name: "Sparkle", package: "Sparkle")]), resources: [.process("Resources")], swiftSettings: appStore ? [.define("APP_STORE")] : [], linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
         .executableTarget(name: "GlimpseLoginHelper"),
         .testTarget(name: "GlimpseCoreTests", dependencies: ["GlimpseCore"]),

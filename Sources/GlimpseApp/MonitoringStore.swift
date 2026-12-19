@@ -122,7 +122,7 @@ final class MonitoringStore: ObservableObject {
         let interval = max(configuration.refreshInterval, ProcessInfo.processInfo.isLowPowerModeEnabled ? 5 : 1)
         let source = DispatchSource.makeTimerSource(queue: .main)
         source.schedule(deadline: .now(), repeating: interval, leeway: .milliseconds(150))
-        source.setEventHandler { [weak self, worker] in
+        let sample: () -> Void = { [weak self, worker] in
             worker.sample(settings: configuration, detailVisible: visible, configurationVisible: configuring) { [weak self] result in
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self, self.generation == version else { return }
@@ -134,8 +134,16 @@ final class MonitoringStore: ObservableObject {
                 }
             }
         }
+        source.setEventHandler(handler: sample)
         timer = source
         source.resume()
+        // Top apps compares two readings. Don't leave the card empty for a long refresh interval.
+        if visible, interval > 1, configuration.panels.contains(where: { $0.topApps != nil }) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self, self.generation == version else { return }
+                sample()
+            }
+        }
     }
 }
 

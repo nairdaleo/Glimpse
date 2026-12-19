@@ -78,4 +78,6 @@ Glimpse's own work fell by about 40%. WindowServer was too busy and noisy that n
 
 Since 2026-11-14 new installs refresh every 2 s (owner decision on #5); 1 s remains available in Settings, and saved choices are kept.
 
-A CPU meter that shows every core redraws more often. Measured 2026-12-18 on an 8-core Apple silicon Mac with `ps` CPU time, 1 s refresh, four meters, panel closed, two alternating 11 s runs each while the Mac was in use: Glimpse 1.7–2.3% with every core against 0.8–1.0% combined; WindowServer 44.5–45.5% against 44.5%, no clear difference at that load. The runs are short, so treat them as an indication. Combined stays the default.
+A CPU meter that shows every core redraws more often. Measured 2026-12-18 on an 8-core Apple silicon Mac with `ps` CPU time, refresh set to 1 s (whether Low Power Mode, which slows sampling to 5 s, was on was not recorded), four meters, panel closed, two alternating 11 s runs each while the Mac was in use: Glimpse 1.7–2.3% with every core against 0.8–1.0% combined; WindowServer 44.5–45.5% against 44.5%, no clear difference at that load. The runs are short, so treat them as an indication. Combined stays the default.
+
+Top apps reads every process, but only while its card is on screen. Measured 2026-12-18 on the same Mac with the panel open and Low Power Mode on (so one sample every 5 s), two alternating 8 s runs each: 0.75–0.88% of one core with only a CPU card, 1.4–1.5% with three Top apps cards added. Short runs, so an indication only; the cost at a 1 s refresh has not been measured.

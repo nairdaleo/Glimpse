@@ -160,6 +160,9 @@ struct SettingsView: View {
                         ForEach(MetricID.allCases) { metric in
                             Button(metric.title) { addPanel(metric: metric) }
                         }
+                        #if !APP_STORE
+                        Button("Top apps") { addPanel(metric: .cpu, topApps: .cpu) }
+                        #endif
                     } label: { Label("Add panel", systemImage: "plus") }
                     .disabled(store.settings.panels.count >= 32)
                 }
@@ -234,9 +237,10 @@ struct SettingsView: View {
         store.settings.panels.first { $0.id == selectedPanelID } ?? store.settings.panels.first
     }
 
-    private func addPanel(metric: MetricID, combined: Bool = false) {
+    private func addPanel(metric: MetricID, combined: Bool = false, topApps: TopAppsKind? = nil) {
         store.change { settings in
             selectedPanelID = WidgetOrganization.addPanel(to: &settings, metric: metric, isCombinedNetwork: combined)
+            if let topApps, let index = settings.panels.firstIndex(where: { $0.id == selectedPanelID }) { settings.panels[index].topApps = topApps }
         }
     }
 
@@ -683,14 +687,26 @@ private struct PanelEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Picker("Metric", selection: Binding(get: { panel.isCombinedNetwork ? "combined" : panel.metric.rawValue }, set: { value in
+            Picker("Metric", selection: Binding(get: { panel.topApps != nil ? "topApps" : panel.isCombinedNetwork ? "combined" : panel.metric.rawValue }, set: { value in
                 edit { panel in
+                    panel.topApps = value == "topApps" ? panel.topApps ?? .cpu : nil
                     panel.isCombinedNetwork = value == "combined"
                     panel.metric = MetricID(rawValue: value) ?? .download
                 }
             })) {
                 Text("Upload / Download").tag("combined")
                 ForEach(MetricID.allCases) { Text($0.title).tag($0.rawValue) }
+                #if !APP_STORE
+                Text("Top apps").tag("topApps")
+                #endif
+            }
+            if let kind = panel.topApps {
+                Picker("Rank by", selection: Binding(get: { kind }, set: { value in edit { $0.topApps = value } })) {
+                    ForEach(TopAppsKind.allCases) { Text($0.title).tag($0) }
+                }
+                Text("Helper processes count towards their app. CPU is a share of the whole Mac. Power is a ranking, not a measurement in watts. macOS doesn’t let Glimpse read some system processes, so they are missing. Measured only while this card is on screen.")
+                    .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                PaletteColourPicker(title: "Bar colour", selection: configuration(\.appearance.colour))
             }
             Picker("Card size", selection: configuration(\.appearance.size)) {
                 ForEach(PanelCardSize.allCases) { Text($0.title).tag($0) }
@@ -708,7 +724,7 @@ private struct PanelEditor: View {
                 NetworkInterfacePicker(selection: configuration(\.networkInterface), snapshot: store.snapshot)
                 SelectedInterfaceDetails(selection: panel.networkInterface, snapshot: store.snapshot)
             }
-            if StatusPanelLayout.supportsHistory(panel.metric) {
+            if panel.topApps == nil && StatusPanelLayout.supportsHistory(panel.metric) {
                 PaletteColourPicker(title: "Graph colour", selection: configuration(\.appearance.colour))
                 Toggle("Show history graph", isOn: configuration(\.appearance.showsHistory))
             }

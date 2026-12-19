@@ -11,6 +11,8 @@ struct MetricCardContent: View {
     let settings: AppSettings
     let width: CGFloat
     let height: CGFloat
+    /// Switches what a Top apps card ranks by; nil where the card isn't interactive.
+    var selectTopApps: ((TopAppsKind) -> Void)? = nil
 
     private var appearance: PanelAppearance { panel.appearance }
     private var compact: Bool { appearance.size == .compact }
@@ -22,7 +24,9 @@ struct MetricCardContent: View {
 
     var body: some View {
         Group {
-            if compact { compactContent }
+            if let kind = panel.topApps {
+                TopAppsContent(kind: kind, reading: snapshot.topApps[kind], settings: settings, colour: Color(appearance.colour.nsColor), select: selectTopApps)
+            } else if compact { compactContent }
             else if wide { horizontalContent }
             else { verticalContent }
         }
@@ -31,7 +35,7 @@ struct MetricCardContent: View {
         .background(Color.primary.opacity(0.045))
         .cornerRadius(9)
         .contentShape(RoundedRectangle(cornerRadius: 9))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: panel.topApps == nil ? .combine : .contain)
     }
 
     private var compactContent: some View {

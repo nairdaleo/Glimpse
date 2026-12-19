@@ -56,6 +56,8 @@ public struct Snapshot: Sendable {
     public var cpuCores: [Double]
     /// The kind of each core in `cpuCores` order; empty when unknown.
     public var cpuCoreKinds: [CoreKind] = []
+    /// What Top apps cards show; a kind is missing until it has been measured.
+    public var topApps: [TopAppsKind: TopAppsReading] = [:]
     /// Performance cores first, then efficiency cores; one unnamed group when kinds are unknown.
     public var coreGroups: [CoreGroup] {
         guard !cpuCores.isEmpty else { return [] }

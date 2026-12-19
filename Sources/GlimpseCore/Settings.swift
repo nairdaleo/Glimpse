@@ -199,6 +199,8 @@ public struct PanelConfiguration: Codable, Equatable, Identifiable, Sendable {
     public var isCombinedNetwork: Bool
     public var networkInterface: String?
     public var appearance: PanelAppearance
+    /// Set for a Top apps card, which ranks apps instead of showing `metric`.
+    public var topApps: TopAppsKind?
 
     public init(metric: MetricID, id: UUID = UUID(), isCombinedNetwork: Bool = false, networkInterface: String? = nil, appearance: PanelAppearance = PanelAppearance()) {
         self.id = id
@@ -208,11 +210,17 @@ public struct PanelConfiguration: Codable, Equatable, Identifiable, Sendable {
         self.appearance = appearance
     }
 
-    public var displayTitle: String { isCombinedNetwork ? String(localized: "Upload / Download") : metric.title }
-    public var requiredMetrics: [MetricID] { isCombinedNetwork ? [.upload, .download] : [metric] }
-    public var isNetwork: Bool { isCombinedNetwork || metric == .upload || metric == .download }
+    public var displayTitle: String {
+        if topApps != nil { return String(localized: "Top apps") }
+        return isCombinedNetwork ? String(localized: "Upload / Download") : metric.title
+    }
+    public var requiredMetrics: [MetricID] {
+        if topApps != nil { return [] }
+        return isCombinedNetwork ? [.upload, .download] : [metric]
+    }
+    public var isNetwork: Bool { topApps == nil && (isCombinedNetwork || metric == .upload || metric == .download) }
 
-    private enum CodingKeys: String, CodingKey { case id, metric, isCombinedNetwork, networkInterface, appearance }
+    private enum CodingKeys: String, CodingKey { case id, metric, isCombinedNetwork, networkInterface, appearance, topApps }
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = (try? values.decode(UUID.self, forKey: .id)) ?? UUID()
@@ -220,6 +228,7 @@ public struct PanelConfiguration: Codable, Equatable, Identifiable, Sendable {
         isCombinedNetwork = (try? values.decode(Bool.self, forKey: .isCombinedNetwork)) ?? false
         networkInterface = try? values.decode(String.self, forKey: .networkInterface)
         appearance = (try? values.decode(PanelAppearance.self, forKey: .appearance)) ?? PanelAppearance()
+        topApps = try? values.decode(TopAppsKind.self, forKey: .topApps)
     }
     public func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
@@ -228,10 +237,15 @@ public struct PanelConfiguration: Codable, Equatable, Identifiable, Sendable {
         try values.encode(isCombinedNetwork, forKey: .isCombinedNetwork)
         try values.encode(networkInterface, forKey: .networkInterface)
         try values.encode(appearance, forKey: .appearance)
+        try values.encodeIfPresent(topApps, forKey: .topApps)
     }
     fileprivate func validated() -> PanelConfiguration {
         var result = self
-        if isCombinedNetwork { result.metric = .download }
+        if topApps != nil {
+            result.metric = .cpu
+            result.isCombinedNetwork = false
+        }
+        if result.isCombinedNetwork { result.metric = .download }
         result.networkInterface = isNetwork ? cleanedInterface(networkInterface) : nil
         return result
     }
@@ -307,14 +321,14 @@ public struct AppSettings: Codable, Sendable {
     public var panelMetrics: [MetricID] {
         get {
             var seen: Set<MetricID> = []
-            return panels.map(\.metric).filter { seen.insert($0).inserted }
+            return panels.filter { $0.topApps == nil }.map(\.metric).filter { seen.insert($0).inserted }
         }
         set {
             let appearances = panelAppearances
             var seen: Set<MetricID> = []
             let previous = panels
             let next = newValue.filter { seen.insert($0).inserted }.map { metric in
-                previous.first { $0.metric == metric } ?? PanelConfiguration(metric: metric, networkInterface: metric == .upload || metric == .download ? networkInterface : nil, appearance: appearances[metric.rawValue] ?? PanelAppearance())
+                previous.first { $0.topApps == nil && $0.metric == metric } ?? PanelConfiguration(metric: metric, networkInterface: metric == .upload || metric == .download ? networkInterface : nil, appearance: appearances[metric.rawValue] ?? PanelAppearance())
             }
             panels = next
             legacyPanelAppearances = appearances
@@ -324,7 +338,7 @@ public struct AppSettings: Codable, Sendable {
         get {
             var result = legacyPanelAppearances
             var seen: Set<MetricID> = []
-            for panel in panels where seen.insert(panel.metric).inserted {
+            for panel in panels where panel.topApps == nil && seen.insert(panel.metric).inserted {
                 if panel.appearance != PanelAppearance() || result[panel.metric.rawValue] != nil {
                     result[panel.metric.rawValue] = panel.appearance
                 }
@@ -333,7 +347,7 @@ public struct AppSettings: Codable, Sendable {
         }
         set {
             legacyPanelAppearances = newValue
-            for index in panels.indices {
+            for index in panels.indices where panels[index].topApps == nil {
                 panels[index].appearance = newValue[panels[index].metric.rawValue] ?? PanelAppearance()
             }
         }
@@ -405,7 +419,7 @@ public struct AppSettings: Codable, Sendable {
     }
 
     public func panelAppearance(for metric: MetricID) -> PanelAppearance {
-        panels.first { $0.metric == metric }?.appearance ?? legacyPanelAppearances[metric.rawValue] ?? PanelAppearance()
+        panels.first { $0.topApps == nil && $0.metric == metric }?.appearance ?? legacyPanelAppearances[metric.rawValue] ?? PanelAppearance()
     }
 
     public func validated() -> AppSettings {

@@ -371,4 +371,26 @@ final class NativeSamplerTests: XCTestCase {
         XCTAssertEqual(kinds.count, try NativeSystemReader.perCoreTicks().count)
         XCTAssertEqual(Set(kinds), [.performance, .efficiency])
     }
+
+    func testTopAppsFindBusyProcessesAndStopWhenHidden() throws {
+        var settings = AppSettings()
+        settings.panels = TopAppsKind.allCases.map { kind in
+            var panel = PanelConfiguration(metric: .cpu)
+            panel.topApps = kind
+            return panel
+        }
+        let sampler = NativeSampler()
+        XCTAssertTrue(sampler.sample(settings: settings, detailVisible: true).topApps[.cpu] == nil)
+        let end = Date().addingTimeInterval(0.7)
+        while Date() < end {} // This test process is now busy enough to be listed.
+        let reading = sampler.sample(settings: settings, detailVisible: true).topApps
+        guard case .apps(let apps) = reading[.cpu] else { return XCTFail("No CPU ranking") }
+        let me = try XCTUnwrap(apps.first { $0.id == TopAppsSampler.app(of: getpid()) })
+        // One busy thread is about one core's share of the whole Mac. There can be more: the test
+        // runner is part of Xcode, so compilers running at the same time count towards it.
+        XCTAssertGreaterThan(me.value, 30 / Double(ProcessInfo.processInfo.activeProcessorCount))
+        XCTAssertLessThanOrEqual(me.value, 101)
+        XCTAssertNotNil(reading[.network])
+        XCTAssertTrue(sampler.sample(settings: settings, detailVisible: false).topApps.isEmpty)
+    }
 }

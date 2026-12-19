@@ -35,7 +35,13 @@ struct StatusPanel: View {
                                     // receive their own clicks first; VoiceOver still sees a button.
                                     MetricCardContent(panel: panel, snapshot: store.snapshot, history: store.history,
                                                       networkHistory: store.networkHistory, settings: store.settings,
-                                                      width: placement.width, height: placement.height)
+                                                      width: placement.width, height: placement.height,
+                                                      selectTopApps: { kind in
+                                                          store.change { settings in
+                                                              guard let index = settings.panels.firstIndex(where: { $0.id == panel.id }) else { return }
+                                                              settings.panels[index].topApps = kind
+                                                          }
+                                                      })
                                         .contentShape(Rectangle())
                                         .onTapGesture { editCard(panel.id) }
                                         .accessibilityElement(children: .contain)

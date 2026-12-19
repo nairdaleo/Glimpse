@@ -1912,6 +1912,52 @@
         }
       }
     },
+    "Bar colour": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balkenfarbe"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color de las barras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur des barres"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur des barres"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーの色"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "막대 색상"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cor das barras"
+          }
+        }
+      }
+    },
     "Battery": {
       "localizations": {
         "de": {
@@ -5644,6 +5690,52 @@
         }
       }
     },
+    "Helper processes count towards their app. CPU is a share of the whole Mac. Power is a ranking, not a measurement in watts. macOS doesn’t let Glimpse read some system processes, so they are missing. Measured only while this card is on screen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfsprozesse zählen zu ihrer App. CPU ist der Anteil an der Gesamtleistung des Macs. Energie ist eine Rangfolge, keine Messung in Watt. macOS lässt Glimpse einige Systemprozesse nicht auslesen, daher fehlen sie. Gemessen wird nur, solange diese Karte zu sehen ist."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los procesos auxiliares se cuentan con su app. El CPU es una parte de la capacidad total de la Mac. La energía es una clasificación, no una medición en watts. macOS no permite que Glimpse lea algunos procesos del sistema, por lo que no aparecen. Se mide solo mientras esta tarjeta está en pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les processus auxiliaires sont comptés avec leur app. Le CPU est une part de la capacité totale du Mac. L’énergie est un classement, pas une mesure en watts. macOS ne laisse pas Glimpse lire certains processus système, ils n’apparaissent donc pas. Mesuré uniquement quand cette carte est à l’écran."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les processus auxiliaires sont comptés avec leur app. Le CPU est une part de la capacité totale du Mac. L’énergie est un classement, pas une mesure en watts. macOS ne laisse pas Glimpse lire certains processus système, ils n’apparaissent donc pas. Mesuré uniquement quand cette carte est à l’écran."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルパープロセスは、そのアプリに含めて集計します。CPUはMac全体に対する割合です。電力は順位であり、ワット単位の測定値ではありません。macOSの制限により、一部のシステムプロセスはGlimpseから読み取れないため表示されません。このカードが画面に表示されている間だけ測定します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보조 프로세스는 해당 앱에 포함됩니다. CPU는 Mac 전체에서 차지하는 비율입니다. 전력은 순위이며 와트 단위 측정값이 아닙니다. macOS에서 일부 시스템 프로세스를 읽을 수 없도록 제한하므로 해당 프로세스는 표시되지 않습니다. 이 카드가 화면에 표시되는 동안에만 측정합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os processos auxiliares contam para o app deles. A CPU é uma parte da capacidade total do Mac. A energia é uma classificação, não uma medição em watts. O macOS não permite que o Glimpse leia alguns processos do sistema, por isso eles não aparecem. Medido apenas enquanto este cartão está na tela."
+          }
+        }
+      }
+    },
     "IEC (MiB/s)": {
       "shouldTranslate": false
     },
@@ -6567,6 +6659,52 @@
         }
       }
     },
+    "Measuring…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gemessen…"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midiendo…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesure en cours…"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesure en cours…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測定中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "측정 중…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medindo…"
+          }
+        }
+      }
+    },
     "Memory": {
       "localizations": {
         "de": {
@@ -7165,6 +7303,52 @@
         }
       }
     },
+    "Network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netzwerk"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseau"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseau"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rede"
+          }
+        }
+      }
+    },
     "Network columns full at": {
       "localizations": {
         "de": {
@@ -7299,6 +7483,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nenhuma interface física ativa"
+          }
+        }
+      }
+    },
+    "No activity right now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derzeit keine Aktivität"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin actividad por ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune activité pour le moment"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune activité pour le moment"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、アクティビティはありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 활동이 없습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma atividade no momento"
           }
         }
       }
@@ -7529,6 +7759,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Normal"
+          }
+        }
+      }
+    },
+    "Not available on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac nicht verfügbar"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible en esta Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible sur ce Mac"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible sur ce Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacでは利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서는 사용할 수 없습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não disponível neste Mac"
           }
         }
       }
@@ -7993,6 +8269,52 @@
         }
       }
     },
+    "Power": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energie"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energía"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Énergie"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Énergie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電力"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전력"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia"
+          }
+        }
+      }
+    },
     "Power source information unavailable": {
       "localizations": {
         "de": {
@@ -8265,6 +8587,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encerrar"
+          }
+        }
+      }
+    },
+    "Rank by": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortieren nach"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar por"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classer par"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classer par"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "並べ替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정렬 기준"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar por"
           }
         }
       }
@@ -10611,6 +10979,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les pourboires ne sont pas disponibles pour le moment."
+          }
+        }
+      }
+    },
+    "Top apps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top-Apps"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top de apps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top des apps"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top des apps"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上位のアプリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상위 앱"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top de apps"
           }
         }
       }

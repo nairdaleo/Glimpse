@@ -18,6 +18,9 @@ public final class NativeSampler {
     private var interfaceMetadataTimestamp: TimeInterval = -.infinity
     private var metadataCounterNames: Set<String> = []
     private var lastCapacityUnits: CapacityUnits?
+    #if !APP_STORE
+    private let topApps = TopAppsSampler()
+    #endif
     private let readNetworkCounters: () throws -> [InterfaceCounter]
     private let clock: () -> TimeInterval
     private let readPhysicalInterfaces: () -> Set<String>
@@ -52,6 +55,9 @@ public final class NativeSampler {
     }
 
     public func resetBaselines() {
+        #if !APP_STORE
+        topApps.stop()
+        #endif
         cpuBaseline = nil
         coreBaselines = []
         networkRates.removeAll()
@@ -202,8 +208,13 @@ public final class NativeSampler {
                 }
             }
         } else { networkRates.removeAll() }
-        return Snapshot(timestamp: now, readings: readings, networkInterface: interface, availableInterfaces: available,
+        var snapshot = Snapshot(timestamp: now, readings: readings, networkInterface: interface, availableInterfaces: available,
                         networkReadings: networkReadings, interfaceDetails: details, automaticNetworkInterface: automatic, cpuCores: cpuCores, cpuCoreKinds: NativeSystemReader.coreKinds)
+        #if !APP_STORE
+        let kinds = detailVisible ? Set(settings.panels.compactMap(\.topApps)) : []
+        if kinds.isEmpty { topApps.stop() } else { snapshot.topApps = topApps.sample(kinds: kinds, now: now) }
+        #endif
+        return snapshot
     }
 
     private func unavailable(_ error: Error, timestamp: TimeInterval) -> MetricReading {
