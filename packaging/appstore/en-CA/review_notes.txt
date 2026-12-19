@@ -2,7 +2,7 @@ Glimpse is a menu-bar utility with no Dock icon. After launch, click the small r
 
 All features are free. The three consumable in-app purchases (com.tastyjam.glimpse.tip.small/.medium/.large) are optional tips in Settings › About › Support; they unlock nothing.
 
-Glimpse reads local system counters only (CPU, memory, network interface counters, battery, disk capacity, thermal state). It makes no network requests, has no account and collects no data. It is sandboxed and needs no special permissions.
+Glimpse reads local system counters only (CPU, memory, network interface counters, battery, disk capacity, thermal state). It makes no network requests, has no account and collects no data. It is sandboxed. The only permission it can ask for is notifications, and only if the user turns on the optional low battery notification.
 
 VPN: Glimpse has no VPN functionality. It does not provide, configure or route VPN connections and does not use the Network Extension framework. Network meters only read byte counters of existing network interfaces; these may include VPN tunnels created by other apps, which is why an earlier description mentioned VPNs; that wording has been removed.
 - What user information is collected using VPN? None.
